@@ -1,0 +1,486 @@
+{
+  "$schema": "blueline/caliber-words/v1",
+  "version": "1.1.0",
+  "status": "frozen",
+  "frozen_at": "2026-09-13",
+  "supersedes": "caliber-scope-terms-2026-09-13.md v0.1（草案）",
+  "governance": {
+    "approval": "产品决策，改动需 项目 审批。改 version + 在 owner_doc 记变更点 + 通知消费侧；新增/删减词条一律走此流程。",
+    "not_code": "本文件是口径词表的唯一真源，属产品资产——放在 server/ 只因『路径必须永不移动』（消费方硬编码此路径作断言），不代表它是可随手改的代码。",
+    "path_stability": "此路径为长期稳定契约：不得改名、不得加日期、不得随文档生命周期归档（与 server/modules/process/taxonomy.mjs 同款先例：产品字典放 server/）。若未来必须迁移，迁移方须同步改 scripts/verify-ui.mjs 的常量并跑一次断言自证非空转。",
+    "read_failure_policy": "消费方读不到本文件 → 必须判 FAIL（不得静默跳过、不得降级到结构特征版 M14′）。读不到 = 路径失效 = 断言空转 = 假绿，正是本专项最反对的失效形态。",
+    "human_doc": "历史记录 族逐条、变更点。它是文档不是消费源，会随文档生命周期归档——归档后消费仍以本文件为准）"
+  },
+  "owner_doc": "历史记录",
+  "owner_role": "产品规划部（项目）",
+  "changelog": [
+    {
+      "rev": "1.0.0",
+      "date": "2026-09-13",
+      "what": "冻结发布：33 词条（账别/状态/人口/名词/别名/分母/基期/排序/来源九族）"
+    },
+    {
+      "rev": "1.0.1",
+      "date": "2026-09-13",
+      "what": "路径迁移 历史记录 → server/caliber-words.json+ 新增 governance 块（审批/非代码/路径稳定/读失败判 FAIL/人读版指针）。**词条零变更，最小契约不变**"
+    },
+    {
+      "rev": "1.1.0",
+      "date": "2026-09-15",
+      "what": "新增词条 1（33 → 34）：`排名前`（kind/axis = selection 选取，enforce_scope = generic）——虚拟盘 S2 候选闸由硬编码绝对概率（confidenceMin=0.65）改为当日相对分位 P72后，该选取口径首次入表，按 boundary.no_improvisation 走变更控制登记（禁现场自造「前 28% 闸」「分位闸」等）。同步新增 kind/axis 枚举值 `selection` 1 个（消费侧按 kind 分流时须扩枚举；只读 pattern 者不受影响）与 boundary.in_scope / interface.added_kinds_note 的轴列举（三轴 → 四轴）。**既有词条零改动、最小契约（pattern + kind）不变**；frozen_at 仍为 v1.0 冻结锚点，各 rev 日期见本数组。**同日收口（不另 bump，理由：1.1.0 尚未对外发布、本轮改动不触最小契约）**：① evidence 锚点随前端度量词对齐刷新——bar :164→:168、面板 :1003→:1007，引文由『当日置信度排名前 28%』改为『当日方向概率排名前 28%』（度量词对齐的缘由见 owner_doc -2：`置信` 已钉给事件预测的自报档位）；② definition 的完整性条款由「须同时说清『当日』与『同市场 / 同方向』」改为「『同市场』可由已唯一确定市场的容器承载而省，脱离单市场容器时必须写出」（判据 = A4「等于默认可省」；四要素完整清单与「账别由『看涨信号』承载」的依据见 owner_doc  完整性条款）"
+    }
+  ],
+  "consumers": [
+    "scripts/verify-ui.mjs · M14 口径词不得只存在于 title（设计稿 历史记录 ）",
+    "scripts/verify-ui.mjs · M16 口径密度闸（同稿 ）"
+  ],
+  "interface": {
+    "min_contract": "消费方只需 pattern（JS RegExp source，无分隔符）与 kind；其余字段是词表自身的可核证据，不参与断言",
+    "single_source": "本文件是唯一真源（路径：server/caliber-words.json，永不动）。消费方直接读取本文件（node:fs readFileSync + JSON.parse，零依赖、零构建）。禁止复制成第二份清单——那正是本专项要治的『同一逻辑多份实现』",
+    "match_grain": "按词条匹配（不是整句逐字相等）；可见面允许短式",
+    "kind_purpose": "kind 不参与匹配判定，用于 ② 的落位分类（内联/脚注/标题）与 ③④ 的批量作业分组",
+    "added_kinds_note": "设计稿  预告的 kind 枚举为 scope|denominator|baseline；本表补 noun / ordering / source 三类，1.1.0 再补 selection 一类（消费侧按 kind 分流时须扩枚举——落位分档按既有『非 scope 即区块级优先』不变；只读 pattern 者不受影响）",
+    "enforce_scope_note": "ledger = 只在预测账语境有意义，一律在强制面内；generic = 任何数字都可能需要，只在范围容器内同时存在预测账数字时进强制面（决定 1『专用 + 边界声明』的机读化）",
+    "pattern_overlap_note": "匹配纪律（登记 · 2026-09-15；与设计稿  末『匹配纪律』结论一致）：全量 34 词两两跑正则，已实测 4 对子串包含——`战绩` ⊂ `涨跌战绩` / `战绩` ⊂ `方向战绩`（后两者是刻意登记的别名，短词被别名覆盖时语义成立）· `把握` ⊂ `同档按把握度` / `把握` ⊂ `按把握度排序`（异轴巧合：source × ordering）。本版不做去重叠（不引入『最长匹配优先』——两类在算法层不可区分，一刀切会误伤别名造成假红；去重叠所需的语义知识只能在 pattern 里加锚定）。对现有消费方零影响：4 对全部同为 enforce_scope=ledger（gate 判定一致），且 M14 只判『有没有』不判『几次』；M16 不读词表（只数 CJK 汉字 + 全角标点）。⚠ 约束未来消费方：若日后新增任何按词命中次数计数的消费方（例如把 M16 改成词命中制、或做 word/carrier 级可见面审计），必须先由产品岗给 pattern 加锚定（如 (?<!按)把握(?!度) 式边界；⚠ 加锚定前必须先穷举该词的合法上下文，写窄了会造成漏检——比重叠更糟），不得在该消费方里自行去重叠；同理，任何去重叠都不得落在消费方"
+  },
+  "boundary": {
+    "in_scope": [
+      "预测账派生数字：命中 / 未中 / 部分 / 无法证实 / 待验证计数、命中率、战绩分数",
+      "与预测账数字同屏的价格变化数、名次、档位与选取口径（基期 / 排序 / 来源 / 选取四轴）"
+    ],
+    "out_of_scope": [
+      "非预测账数字：模拟盘已平仓交易命中（用既有『已平仓』）、自选计数、行情快照涨跌、商品现货报价本身",
+      "数据正确性：缺数 / 错数 / 输入集不一致不受词表约束（词表管『说清』，不管『算对』）——见 ⑤"
+    ],
+    "on_overlap": "客族数字与预测账数字同屏 → 也必须用本表人口词说清对象集（判据 A1）；不同屏 → 只登记，不强制",
+    "no_improvisation": "客族缺区分词时走变更控制登记申请，不得现场自造（第 41 处的成因正是现场自造）"
+  },
+  "words": [
+    {
+      "id": "scope.account.event_only",
+      "word": "仅事件",
+      "kind": "scope",
+      "axis": "account",
+      "status": "new",
+      "enforce_scope": "ledger",
+      "pattern": "仅事件",
+      "definition": "只数事件预测：forecast.events + graded；不含日历事实（predType='calendar' 已由价值门排除）。",
+      "evidence": [
+        "src/modules/present/lib/signals.ts:27",
+        "src/modules/present/components/ForecastLedger.tsx:530"
+      ],
+      "first_use_case": "src/modules/present/pages/StoryPage.tsx:696『预测复盘记录』（= forecast.graded 仅事件），与同页 :537『本专题命中率』（事件+涨跌）同页不同账、两处都无账别词",
+      "aliases": []
+    },
+    {
+      "id": "scope.state.pending",
+      "word": "待验证",
+      "kind": "scope",
+      "axis": "state",
+      "status": "shipped",
+      "enforce_scope": "ledger",
+      "pattern": "待验证",
+      "definition": "无 verdict 的预测。集合口径 = events + graded。",
+      "evidence": [
+        "src/modules/present/lib/predictions-ui.ts:94-185",
+        "src/modules/present/lib/signals.ts:33-80"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "scope.state.graded",
+      "word": "已裁决",
+      "kind": "scope",
+      "axis": "state",
+      "status": "shipped",
+      "enforce_scope": "ledger",
+      "pattern": "已裁决",
+      "definition": "有 verdict。其中『可证实』= 命中+未中（进命中率分母）；部分兑现 / 无法证实已裁决但不进分母。默认值——只在同屏另有『待验证』计数时必须显式写出。",
+      "evidence": [
+        "src/modules/present/pages/MarketsPage.tsx:156",
+        "src/modules/present/components/ForecastLedger.tsx:25,29,30"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "scope.pop.all",
+      "word": "全站",
+      "kind": "scope",
+      "axis": "population",
+      "status": "shipped",
+      "enforce_scope": "ledger",
+      "pattern": "全站",
+      "definition": "/api/state 下发的全部专题与个股（stories 投影）。不含只在账本表、无页面视图的商品行（type='commodity'）。",
+      "evidence": [
+        "src/modules/present/pages/TodayPage.tsx:88,98",
+        "src/modules/present/components/ForecastLedger.tsx:31",
+        "src/modules/present/pages/V2ForecastPage.tsx:159"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "scope.pop.category",
+      "word": "本类",
+      "kind": "scope",
+      "axis": "population",
+      "status": "new",
+      "enforce_scope": "ledger",
+      "pattern": "本类",
+      "definition": "当前大类本身（港股 / ASX / A股 / 大宗商品 四选一），不含其它过滤。与『当前筛选』严格分工：只有大类一层用本类，大类之外还有过滤用当前筛选。",
+      "evidence": [
+        "src/modules/present/components/terminal/terminalData.ts:20-25",
+        "历史记录,325"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "scope.pop.topic",
+      "word": "本专题",
+      "kind": "scope",
+      "axis": "population",
+      "status": "shipped",
+      "enforce_scope": "ledger",
+      "pattern": "本专题",
+      "definition": "单个 kind='topic' 的 story。",
+      "evidence": [
+        "src/modules/present/pages/StoryPage.tsx:536-537"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "scope.pop.stock",
+      "word": "本股",
+      "kind": "scope",
+      "axis": "population",
+      "status": "shipped",
+      "enforce_scope": "ledger",
+      "pattern": "本股",
+      "definition": "单个 kind='stock' 的 story（该 ticker）。",
+      "evidence": [
+        "src/modules/present/pages/StoryPage.tsx:550",
+        "src/modules/present/components/terminal/DecisionStrip.tsx:372"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "scope.pop.filtered",
+      "word": "当前筛选",
+      "kind": "scope",
+      "axis": "population",
+      "status": "shipped",
+      "enforce_scope": "ledger",
+      "pattern": "当前筛选",
+      "definition": "当前生效的过滤交集，且不止『大类』一层（大类 × 交易所 × 关键词 × 自选 tab ×『仅有预测』）。",
+      "evidence": [
+        "src/modules/present/pages/V2ForecastPage.tsx:159",
+        "src/modules/present/components/ForecastLedger.tsx:513"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "scope.pop.page",
+      "word": "本页",
+      "kind": "scope",
+      "axis": "population",
+      "status": "new",
+      "enforce_scope": "ledger",
+      "pattern": "本页",
+      "definition": "当前列表 / 切片实际渲染出的条目（非全量）。承接既有口径句『本页账本列表可见条目，非全库账本真源』。",
+      "evidence": [
+        "src/modules/present/components/ForecastLedger.tsx:563,566"
+      ],
+      "first_use_case": "src/modules/present/components/ForecastLedger.tsx:568『已确认的日程（非推测）· 待验证 N』——N 是本页列表可见的 calendar 条目，与 :815 的 rec.pending（前瞻型全量）字面同词、口径互斥",
+      "aliases": []
+    },
+    {
+      "id": "noun.record",
+      "word": "战绩",
+      "kind": "noun",
+      "axis": "noun",
+      "status": "shipped",
+      "enforce_scope": "ledger",
+      "pattern": "战绩",
+      "definition": "计数，或计数+比率。唯一泛称。",
+      "evidence": [
+        "src/modules/present/components/terminal/DecisionStrip.tsx:378",
+        "src/modules/present/pages/MarketsPage.tsx:157"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "noun.hitrate",
+      "word": "命中率",
+      "kind": "noun",
+      "axis": "noun",
+      "status": "shipped",
+      "enforce_scope": "ledger",
+      "pattern": "命中率",
+      "definition": "仅比率。分母只准是『命中+未中』（可证实），不为其它定义开口子。",
+      "evidence": [
+        "src/modules/present/lib/signals.ts:79,250",
+        "src/modules/present/components/ForecastLedger.tsx:25,29,30"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "denominator.gong",
+      "word": "共",
+      "kind": "denominator",
+      "axis": "denominator",
+      "status": "shipped",
+      "enforce_scope": "generic",
+      "pattern": "共",
+      "definition": "分母标记（共 N 条 / 共 N 只）。出现即暗示存在一个被列举的子集。",
+      "evidence": [
+        "src/modules/present/pages/V2ForecastPage.tsx:159",
+        "src/modules/present/components/terminal/CategoryRail.tsx:80"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "denominator.total",
+      "word": "合计",
+      "kind": "denominator",
+      "axis": "denominator",
+      "status": "shipped",
+      "enforce_scope": "generic",
+      "pattern": "合计",
+      "definition": "分母标记（全站合计 = 分项之和）。出现即要求各项可逐一相加核对。",
+      "evidence": [
+        "src/modules/present/components/HitRateTimeline.tsx:240,312"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "denominator.denominator",
+      "word": "分母",
+      "kind": "denominator",
+      "axis": "denominator",
+      "status": "shipped",
+      "enforce_scope": "generic",
+      "pattern": "分母",
+      "definition": "分母定义句的标记词（命中 ÷（命中+未中）、不计入分母）。",
+      "evidence": [
+        "src/modules/present/components/ForecastLedger.tsx:25,696",
+        "src/modules/present/components/portfolio/VirtualPortfolioPanel.tsx:600,656"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "denominator.not_counted",
+      "word": "不计入",
+      "kind": "denominator",
+      "axis": "denominator",
+      "status": "shipped",
+      "enforce_scope": "generic",
+      "pattern": "不计入",
+      "definition": "排除项标记（已确认日程不计入命中率）。",
+      "evidence": [
+        "src/modules/present/components/ForecastLedger.tsx:566",
+        "src/modules/present/components/ForecastLedger.tsx:780,843"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "denominator.not_included",
+      "word": "未计入",
+      "kind": "denominator",
+      "axis": "denominator",
+      "status": "shipped",
+      "enforce_scope": "generic",
+      "pattern": "未计入",
+      "definition": "排除项标记（另有 N 条研报/评级或争议类提及未计入）。",
+      "evidence": [
+        "src/modules/present/components/terminal/OverviewPane.tsx:754"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "denominator.counted_separately",
+      "word": "另计",
+      "kind": "denominator",
+      "axis": "denominator",
+      "status": "shipped",
+      "enforce_scope": "generic",
+      "pattern": "另计",
+      "definition": "排除项标记（跨专题如恒指另计）。",
+      "evidence": [
+        "src/modules/present/components/terminal/DecisionStrip.tsx:372,388",
+        "src/modules/present/pages/StoryPage.tsx:550"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "denominator.verifiable",
+      "word": "可证实",
+      "kind": "denominator",
+      "axis": "denominator",
+      "status": "shipped",
+      "enforce_scope": "generic",
+      "pattern": "可证实",
+      "definition": "分母定义标记（可证实 = 命中+未中，满 N 笔才显示命中率）。",
+      "evidence": [
+        "src/modules/present/components/ForecastLedger.tsx:435,677",
+        "src/modules/present/lib/signals.ts:250"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "baseline.window",
+      "word": "窗口内",
+      "kind": "baseline",
+      "axis": "baseline",
+      "status": "new",
+      "enforce_scope": "generic",
+      "pattern": "窗口内",
+      "definition": "基期 = 当前图表/回填窗口的首末两点（首→末）。窗口随数据深度浮动，故必须说出来。",
+      "evidence": [
+        "src/modules/present/components/terminal/CommodityPane.tsx:380-382",
+        "src/modules/present/components/PriceFanChart.tsx:658-659,840,848"
+      ],
+      "first_use_case": "src/modules/present/components/terminal/CommodityPane.tsx:380-382『首 → 末』与同屏 :604-611『▲+x%』（对上一根 bar）两个时间尺度并列、都不标基期",
+      "aliases": []
+    },
+    {
+      "id": "baseline.prev_bar",
+      "word": "较前值",
+      "kind": "baseline",
+      "axis": "baseline",
+      "status": "new",
+      "enforce_scope": "generic",
+      "pattern": "较前值",
+      "definition": "基期 = 上一根 bar（前收 / 上一报价）。",
+      "evidence": [
+        "src/modules/present/components/terminal/CommodityPane.tsx:604-611"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "baseline.same_start",
+      "word": "同起",
+      "kind": "baseline",
+      "axis": "baseline",
+      "status": "shipped",
+      "enforce_scope": "generic",
+      "pattern": "同起",
+      "definition": "基期 = 与对照腿相同的起算日。",
+      "evidence": [
+        "src/modules/present/components/portfolio/VirtualPortfolioBar.tsx:212"
+      ],
+      "known_hit": "src/modules/present/components/portfolio/VirtualPortfolioBar.tsx:212——『同起 2026-09-04』只在 title，可见面只有『vs HSI +x%』。属真实命中（非误报），但落在决定 1 的边界外（模拟盘客族）→ 只登记，强制面由 项目 另裁",
+      "aliases": []
+    },
+    {
+      "id": "baseline.same_period",
+      "word": "同期",
+      "kind": "baseline",
+      "axis": "baseline",
+      "status": "shipped",
+      "enforce_scope": "generic",
+      "pattern": "同期",
+      "definition": "基期 = 与对比序列相同的期间（同期基准指数该桶涨跌）。",
+      "evidence": [
+        "src/modules/present/components/HitRateTimeline.tsx:394",
+        "src/modules/present/components/portfolio/VirtualPortfolioBar.tsx:212"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "ordering.high_value_first",
+      "word": "高价值优先",
+      "kind": "ordering",
+      "axis": "ordering",
+      "status": "shipped",
+      "enforce_scope": "ledger",
+      "pattern": "高价值优先",
+      "definition": "排序依据 = 价值分（feedValueScore）降序。名次数字（#rank）必须与排序依据同屏。",
+      "evidence": [
+        "src/modules/present/pages/TodayPage.tsx:88,101",
+        "src/modules/present/lib/feed.ts:117-146"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "ordering.same_band_by_confidence",
+      "word": "同档按把握度",
+      "kind": "ordering",
+      "axis": "ordering",
+      "status": "shipped",
+      "enforce_scope": "ledger",
+      "pattern": "同档按把握度",
+      "definition": "排序依据 = 同价值档内按把握度（概率偏离 0.5）。与『高价值优先』连用为完整排序口径。",
+      "evidence": [
+        "src/modules/present/pages/TodayPage.tsx:88,101"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "ordering.by_confidence",
+      "word": "按把握度排序",
+      "kind": "ordering",
+      "axis": "ordering",
+      "status": "shipped",
+      "enforce_scope": "ledger",
+      "pattern": "按把握度排序",
+      "definition": "排序依据 = 把握度（概率偏离 0.5）降序。与今日页『高价值优先、同档按把握度』不是同一个序——同票两页名次不同，两处排序依据都必须可见。",
+      "evidence": [
+        "src/modules/present/components/ForecastLedger.tsx:818"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "source.self_reported",
+      "word": "置信",
+      "kind": "source",
+      "axis": "source",
+      "status": "shipped",
+      "enforce_scope": "ledger",
+      "pattern": "置信",
+      "definition": "档位来源 = 模型自报（事件预测自带 confidence 字段）。改字后此词只指这一个来源。",
+      "evidence": [
+        "src/modules/present/lib/predictions-ui.ts:230",
+        "src/modules/present/pages/EventPage.tsx:88",
+        "src/modules/present/pages/TodayPage.tsx:240"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "selection.relative_rank",
+      "word": "排名前",
+      "kind": "selection",
+      "axis": "selection",
+      "status": "new",
+      "enforce_scope": "generic",
+      "pattern": "排名前",
+      "definition": "候选集合 = 池内相对位次取前段（与『过了某条绝对线』相对立）。池 = 当日 × 同市场 × 同方向 × 同 generation_version（COALESCE(...,'legacy')）内通过全部前置过滤且 probability 有限的行；层内按 probability 降序取前 k = max(1, ceil((1−P)×层大小)) 名（P = LIMITS.portfolio.candidatePercentile，默认 0.72 → 名义前 28%），并列按 (created_at 升序, id 升序) 破。完整口径句须说清时窗『当日』与方向；『同市场』可由所在容器承载而省——容器已唯一确定市场时（页面/账户级 market 参数：/portfolio/virtual?market= 与顶部 bar 的 market prop 同一时刻只显一个市场）即判据 A4『等于默认可省』；容器不再唯一（跨市场并置，或与跨市场数字同屏）时必须写出市场名，否则『排名前 28%』被读成跨市场排名。口径真源 = 历史记录  行 S2-P72；实现单一真源 = server/modules/present/portfolio.mjs buildProbabilityGate / gateAdmits（禁在消费端另算）。替代已停用的绝对概率口径（confidenceMin=0.65，仅留 env 一键回滚）。",
+      "evidence": [
+        "src/modules/present/components/portfolio/VirtualPortfolioBar.tsx:168（A 主盘 title：『当日方向概率排名前 28% 的看涨信号』）",
+        "src/modules/present/components/portfolio/VirtualPortfolioPanel.tsx:1007（口径说明折叠内 li：『A 主盘 = 当日方向概率排名前 28% 的看涨信号』= 触屏可达载体）"
+      ],
+      "known_hit": "bar 的 A 主盘 tooltip 是 title-only 出现：该处范围容器（顶部 bar 的 section）可见文本无 ledger 词 → 按 enforce_scope=generic 不进强制面（客族 · 不同屏不强制，见 boundary）。可见载体 = 面板「口径说明」折叠（VirtualPortfolioPanel.tsx:1007），该折叠是合格折叠（F1 summary『口径说明』自证 ∧ F2 入口在场 ∧ F3 展开后该词真进 scope.innerText——2026-09-15 真机实测）→ 按设计稿 『判定面 ＝ 常驻面 ∪ 可达面』，其 body 文本计入判定面。原先并列的两条路里，『扫描前展开』支已被设计岗否掉（① 改变被测页面、断言顺序成承重依赖；② 逐行折叠的 N 由数据决定、代价无界；③ 展开后与常驻不可区分，报不出『仅可达』），采用『折叠内容单列判定』支（展开仅作候选折叠的探针 F3，非全局展开）。⚠ 诚实边界：本 section 内没有 `[title]` 元素（2026-09-15 实测 = 0 个）→ M14 的 title 驱动断言走不到这个载体；本次修订救的是『判定面定义』（同 scope 内其它 title 的 enforce_scope gate 代理、以及将来的 word/carrier 级可见面审计），不是『M14 会来检这个折叠』。另注：合格折叠属可达档、不属常驻档——M14 过 ≠ 该口径满足常驻要求（ /  示意 B）；设计稿  已获项目追认（2026-09-15）——此前标注为「待追认 · 实施方不得按新文开工」，该临时约束已随追认解除，实施方自 2026-09-15 起可按新文开工",
+      "aliases": []
+    }
+  ],
+  "denominator_clause": {
+    "id": "B2-prime",
+    "title": "分母必须自证（判据 B2 的硬条款）",
+    "rule": "凡展示『命中/未中』比率或分数，若该账别的已裁决集合中存在不进分母的档（部分兑现 / 无法证实 / 已确认日程），则分母定义必须显式写出——形如『命中 x · 未中 y · 部分 z · 无法证实 w』（z/w 为 0 时可省，但省略的前提是该账别在当前数据面确实不存在该档，不能靠『今天恰好为 0』）。",
+    "live_risk": {
+      "place": "src/modules/present/pages/MarketsPage.tsx:156-157（市场页行尾『涨跌战绩 N/M』）vs src/modules/present/components/terminal/DecisionStrip.tsx:364（个股页『命中率』）",
+      "meaning": "市场页分母 = priceGraded 中全部已裁决（.filter(verdict)）；个股页分母 = 命中+未中（signals.recordOf 的 rate）",
+      "today": "两者恒等——price 裁决目前只有 hit/miss 两档（server/pipeline.mjs:6246 注释与实现同源）",
+      "future": "契约保留 partial / unverifiable 字段（src/types/news.ts:232-234）：一旦 price 引入第三档，两个数就会分家且都没标",
+      "clause": "两处分母定义必须同源（都取『命中+未中』= 可证实）；若因故不同源，则两处都必须写出被排除项"
+    }
+  },
+  "change_control": {
+    "who": "项目",
+    "how": "改 version + 在 owner_doc 记变更点 + 通知消费侧；新增/删减词条一律走此流程",
+    "rules": [
+      "一个口径只准一个词、一个词只准一个口径（语义单射）——这是词表能防第 41 处的根本",
+      "别名只减不增：新展示位一律用标准形态",
+      "账别不得嵌进名词（不再新造『涨跌战绩』式复合词）；空间受限时只能压人口，不能压账别",
+      "客族缺词 → 登记申请，不得现场自造"
+    ]
+  }
+}

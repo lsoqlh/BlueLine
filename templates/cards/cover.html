@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>封面 · 社媒卡片模板</title>
+<link rel="stylesheet" href="./theme.css">
+<style>
+  /* ── 封面：专题名 + 日期 + 一句判断 ─────────────────────────────────── */
+
+  .cover-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    padding: 30px 0 26px;
+  }
+
+  .cover-title {
+    max-width: 920px;
+    margin-top: 28px;
+    font-size: 104px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    white-space: pre-line;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .cover-subtitle {
+    max-width: 760px;
+    margin-top: 26px;
+    font-size: 26px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .cover-side {
+    margin-top: 54px;
+  }
+
+  .cover-judgement {
+    max-width: 780px;
+    padding-left: 26px;
+    border-left: 2px solid var(--accent);
+    font-size: 28px;
+    line-height: 1.72;
+    color: var(--ink);
+  }
+
+  .cover-date {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 40px;
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+  }
+
+  .cover-date::before {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: var(--rule-strong);
+  }
+
+  /* ── 横版 1200 × 630：左标题 / 右判断 ───────────────────────────────── */
+  @media (orientation: landscape) {
+    .cover-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+      align-items: center;
+      gap: 64px;
+      padding: 16px 0 12px;
+    }
+
+    .cover-title {
+      max-width: 660px;
+      margin-top: 18px;
+      font-size: 76px;
+      line-height: 1.08;
+    }
+
+    .cover-subtitle {
+      max-width: 600px;
+      margin-top: 18px;
+      font-size: 20px;
+      line-height: 1.6;
+    }
+
+    .cover-side {
+      align-self: center;
+      margin-top: 0;
+      padding-top: 22px;
+      border-top: 2px solid var(--accent);
+    }
+
+    .cover-judgement {
+      max-width: none;
+      padding-left: 0;
+      border-left: 0;
+      font-size: 23px;
+      line-height: 1.7;
+    }
+
+    .cover-date {
+      margin-top: 26px;
+      font-size: 12px;
+    }
+  }
+</style>
+</head>
+<body>
+<article class="card cover">
+  <header class="masthead">
+    <span class="brand">{{brand.name}}</span>
+    <span class="masthead-meta">{{issue}}</span>
+  </header>
+
+  <main class="cover-main">
+    <div class="cover-copy">
+      <p class="kicker">{{kicker}}</p>
+      <h1 class="cover-title">{{title}}</h1>
+      <p class="cover-subtitle">{{subtitle}}</p>
+    </div>
+
+    <div class="cover-side">
+      <blockquote class="cover-judgement">{{judgement}}</blockquote>
+      <p class="cover-date">{{date}}</p>
+    </div>
+  </main>
+
+  <footer class="colophon">
+    <span>{{brand.tagline}}</span>
+    <span class="site">{{brand.site}}</span>
+  </footer>
+</article>
+</body>
+</html>

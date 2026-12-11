@@ -1,0 +1,205 @@
+# Blue Line — Caddy 反向代理 + 静态托管（自动 HTTPS）
+# 安装: https://caddyserver.com/docs/install#debian-ubuntu-raspbian
+# 常规部署脚本会自动校验、备份并应用；手动放置到 /etc/caddy/Caddyfile 后 reload Caddy
+
+{$SITE_DOMAIN:example.com}, www.{$SITE_DOMAIN:example.com} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		X-Frame-Options DENY
+ # ── E12：CSP 由 Report-Only 转 **Enforce**，并【同时】挂上 report-uri ──
+		# 项目裁决原文：「Enforce 与 report-uri 同时上；token 暂不迁（推荐）」。
+		# 全部 directive **逐字保持原状**（未收紧、未放宽任何一项）；本次只做两件事：
+		#   ① 头名 `Content-Security-Policy-Report-Only` → `Content-Security-Policy`（真正生效）；
+		#   ② 策略尾部追加 `report-uri /csp-report`（见下方 handle @cspreport）。
+		# ★ 为什么必须同时上 report-uri：转 Enforce 前全仓 `grep report-uri|report-to|csp-report`
+		#   = 盲翻；带观测网切换才是"一步到位"。
+		# ★ 为什么【只写 report-uri】、不写现代 `report-to` / `Reporting-Endpoints`（实测，非偏好）：
+		#   本机真 Caddy + headless Chrome 152.0.7977.83 三组对照（负控式正证）：
+		#     · 仅 report-uri                          ⇒ 收到 `POST /csp-report`（Content-Type
+		#                                                `application/csp-report`，Content-Length 563）✓
+		#     · 仅 Reporting-Endpoints + `report-to default` ⇒ 报告数 **0**（现代形态未送达）✗
+		#     · 两者并存（report-to + report-uri）        ⇒ 报告数 **0**（现代声明把 legacy 顶掉了）✗
+		#   ⇒ 现代形态在 Chrome 152 上**零收益且会压制 report-uri**，故只保留 legacy 形态。
+		#   （`report-to`/Reporting API v0 已被 Chrome 移除。将来若要多浏览器，应另立一单重测后再加。）
+		# ★ 回滚（Enforce 出问题时的**唯一**动作）：把下面这行的头名改回
+		#   `Content-Security-Policy-Report-Only` 并 `systemctl reload caddy` —— 其余各行**不用动**
+		#   （report-uri 在 Report-Only 下同样有效，回滚后观测网不断）。
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self' https:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; report-uri /csp-report"
+	}
+
+	# ── E12：CSP 违规报告收集端点（方案 A：Caddy 侧收，**零 server 代码改动**）──────────
+	# 为什么不选方案 B（`server/index.mjs` 加 `POST /api/csp-report` 结构化落盘）：本次文件边界
+	# 明令"不要顺手动 server/"，且 (A) 已实测能收到报告（见上）⇒ 零新增 serving 路径、
+	# 与 E11-a「serving 路径数减少」方向一致。代价 = **收得到报告、但收不到报告正文**（见下）。
+	@cspreport path /csp-report
+	handle @cspreport {
+		respond 204
+	}
+
+	# ★ 观测到什么 / 观测不到什么（如实登记，勿夸大）：
+	#   · 能拿到：违规**次数**、时间、来源页（`Referer`）、UA、客户端 IP ⇒ 「Enforce 有没有打挂」够用。
+	#   · **拿不到**：报告正文里的 `violated-directive` / `blocked-uri` / `document-uri` ——
+	#     Caddy 的 access log **不记录请求体**（实测：日志里 `grep violated-directive` = 0）。
+	#     要定位"具体哪条 directive 被打"，须另立一单改用方案 B（那才动 server/）。
+	# ★ 为什么是**站点级** log（Caddy 限制，非选择）：`log` 不是有序 HTTP handler，
+	#   **不能放进 `handle` / `route`**（实测报 "directive 'log' is not an ordered HTTP handler"）
+	#   ⇒ 只能站点级；而站点级无法按 URI 只记 /csp-report ⇒ **全站记访问日志**，
+	#   故用 `filter` 把每条压到最小（见下"量级"）。
+	# ★ 落盘与保留（有界，非无界增长）：Caddy 对 `output file` 有**内建轮转**，缺省
+	#   roll_size 100 MB / roll_keep 1 / roll_keep_for 28 天 ⇒ 磁盘占用上界 ≈ 200 MB。
+	#   **不引入 logrotate**：本站既定结论是"文件日志用 Caddy 内建轮转，logrotate 不适用"
+	#   （见 deploy/journald/99-blueline.conf「结论」段），此处沿用同一口径。
+	# ★ 量级估算（**估算**，非实测生产值；实测的是每行字节数）：
+	#   · 未过滤的完整 JSON 行实测 **1437 B/请求**；过滤后实测 **504 B/请求** ⇒ 约省 65%。
+	#   · 过滤后：1 万请求 ≈ 5.0 MB；10 万请求 ≈ 50 MB；上界 200 MB 即触发轮转 ⇒ 磁盘有界。
+	#   · 单条 CSP 报告请求未过滤时实测 **1339–1341 B**（报告正文 563 B，Caddy 不落正文）。
+	# ★ 保留的字段与理由：`Referer`（**定位是哪一页违规**，本方案唯一能拿到来源页的字段）
+	#   + `User-Agent`（区分浏览器）；其余请求头（Sec-Ch-*/Accept*/Origin/Cookie 等）、
+	#   `resp_headers`、`tls`、`remote_port` 一律不记（体积占大头、对本方案无用）。
+	log {
+		output file /var/log/caddy/csp-report.log
+		format filter {
+			wrap json
+			fields {
+				request>headers>Sec-Fetch-Mode delete
+				request>headers>Sec-Fetch-Site delete
+				request>headers>Sec-Fetch-Dest delete
+				request>headers>Sec-Fetch-User delete
+				request>headers>Sec-Ch-Ua delete
+				request>headers>Sec-Ch-Ua-Mobile delete
+				request>headers>Sec-Ch-Ua-Platform delete
+				request>headers>Accept delete
+				request>headers>Accept-Encoding delete
+				request>headers>Accept-Language delete
+				request>headers>Connection delete
+				request>headers>Upgrade-Insecure-Requests delete
+				request>headers>Origin delete
+				request>headers>Cookie delete
+				#   Sec-Fetch-*/Sec-Ch-*/Accept*/Connection/Origin/Cookie/tls/resp_headers，
+				#   但**漏了 `X-Admin-Token`** —— 而本仓全部写/管理端点
+				#   （POST /api/state、/api/sweep、/api/admin/* 等 15 条）都靠这个头鉴权。
+				#   后果：一次部署本文件后，**每一次管理 API 调用都会把管理员令牌明文写进
+				#   /var/log/caddy/csp-report.log**（该站点级 log 覆盖所有路径）。
+				#   与已被删掉的 `Cookie` 同级同因（凭据不得落盘），故在此一并 delete；
+				#   `Authorization` 一并加上（当前仓内未用，但同类机密头的默认姿势要一致，
+				#   防日后接入 Bearer 时重犯同一个洞）。
+				request>headers>X-Admin-Token delete
+				request>headers>Authorization delete
+				request>tls delete
+				resp_headers delete
+				request>remote_port delete
+			}
+		}
+	}
+
+	# API → Node 桥接服务器（SSE 进度流需要关闭缓冲）
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8787 {
+			flush_interval -1
+		}
+	}
+
+	# 前端静态文件 + SPA 回退（react-router 的 /story/:id 需要回退到 index.html）
+	handle {
+		root * /var/www/blueline/dist
+
+		# route = 显式指令顺序。必须用 route：header 在 Caddy 缺省指令序里排在 rewrite **之前**，
+		# 不固定顺序的话下方 @prerendered 只会看到原始 URL（/about），永远匹配不上重写后的路径。
+		route {
+			# ── E11-a：预渲染静态页直出 ──────────────────────────────────────────
+			# 产物来源 = `npm run prerender`（scripts/prerender-pages.mjs）→ dist/prerendered/。
+			# 本段是「URL → 产物文件」的唯一声明；与 prerender 脚本的 PAGES 清单、磁盘产物
+			# 三者的一致性由 scripts/check-prerender-wiring.mjs 机检（upload.sh 部署前置门）。
+ # ** 起结构分两层**：
+			#   ① 静态页逐条接线；
+			#   ② 专题页/事件页整族接线（下方 @pp_story_dyn / @pp_event_dyn，当前覆盖 34 + 20 页）。
+			# 机检对①断言"接入集合恰好 = 这 6 页"（多接/少接都红），对②断言"每条 rewrite 目标 ==
+			# 该页按命名约定算出的产物文件"+「清单里每个动态页都有产物」。未接线的路由一律走 SPA 回退。
+			#
+			# ★ 专题页（/story/*）为何整族接入、而不再逐页列：专题页内容是**历史事件与统计**，不是
+			#   分钟级报价 ⇒ 不存在"把易变数据冻进首屏"的问题（与下条 /v2/markets、/v2/forecasts
+			#   的排除理由正相反）；它们是本站唯一有长尾检索价值的内容页，此前 34 个专题里只有 3 个
+			#   对爬虫可见、其余全是 SPA 空壳（实测 28 天外部会话仅 77 个）。陈旧度由部署期/定时重建兜住。
+			#
+			# ★ 为什么 `/` **必须接入**：
+			#   ① `/` 已不是重定向页：commit 56d319e 起 `src/App.tsx` 的 `/` 分支渲染
+			#      `src/modules/present/pages/StoryIndexPage.tsx`「专题总览」——产物是 34 个专题的真实聚合
+			#      （首屏显示前 24 个；`<title>专题总览 · Blue Line`、27 个月密度、本周事件、
+			#      最近事件、账本战绩），**不是**终端页快照；旧注释所依据的
+			#      `LandingRedirect → /terminal/hk` 已随该 commit 失效。
+			#   ② 首页是全站总入口：不接 = 爬虫与首访只拿到 SPA 空壳，sitemap 也缺根 URL；
+			#      接入后 `@prerendered` 的 `no-cache` 仍在下文生效（部署后不会吃旧产物）。
+			#   ③ 首页数据面是只读聚合 `/api/stories/overview`（历史统计 + 账本），不存在
+			#      `/v2/markets`、`/v2/forecasts` 那种"把易变行情冻进首屏"的问题。
+			#   ⚠ 不要再依据旧理由把 `/` 摘掉；`/terminal` 的兼容重定向仍在，但它不再是 `/` 的落点。
+			# ★ 为什么 `/v2/markets`、`/v2/forecasts` 不接入：257 KB / **405 KB**、正文明文
+			#   16k / **92,194 字**、含 `数据时间：…` 时间戳与 300 条预测快照 ⇒ 把最易变最重的
+			#   数据冻进首屏，是最差的预渲染候选。
+			#   （这两页仍由 prerender 产出产物，只是**不接**——产出 ≠ 接入；也因此不进 sitemap。）
+			# `/` 的接线必须在下方 `try_files` **之前**（route{} 内按字面顺序执行；排后面 = 死规则）。
+			@pp_home path /
+			rewrite @pp_home /prerendered/index.html
+			@pp_about path /about
+			rewrite @pp_about /prerendered/about.html
+			@pp_methodology path /methodology
+			rewrite @pp_methodology /prerendered/methodology.html
+			@pp_privacy path /privacy
+			rewrite @pp_privacy /prerendered/privacy.html
+			@pp_v2 path /v2
+			rewrite @pp_v2 /prerendered/v2.html
+ # 新增：叙事流水 `/news`（T1 薄壳页，独立入口 dist/news.html 的预渲染产物）
+			@pp_news path /news
+			rewrite @pp_news /prerendered/news.html
+ # 新增过 3 个专题页的**逐条**接线（@pp_story_ree/oil/sb）， 起删除：
+			#   同一映射改由下方「整族规则」覆盖（口径不变：URL → /prerendered/<按约定算出的文件名>）。
+			#   删逐条清单的理由：专题集合由数据决定（34 个且会变），逐条清单每加一个专题都要手改三处
+			#   （PAGES / Caddyfile / APPROVED_WIRED），漏一处即静默退回 SPA 壳——那是本仓反复踩过的坑。
+
+ # ── ：全量专题页 / 头部事件页（整族映射 + 请求时存在性判定）─────────────
+			# 命名约定（唯一真源 = scripts/lib/site-data.mjs 的 fileOf）：
+			#   /story/<id>  →  /prerendered/story-<id>.html
+			#   /event/<id>  →  /prerendered/event-<id>.html
+			# ★ 为什么是「正则整族 + try_files 兜底」而不是逐页 @pp_* 清单：
+			#   ① 专题/事件集合由数据决定（当前 34 + 20，随每 6 小时重建变化），逐页清单必须手改、
+			#      漏一页即静默退回 SPA 壳；
+			#   ② 存在性由**下方已有的** `try_files {path} /index.html` 在**请求时**判定：
+			#      有产物 ⇒ file_server 直出静态页；无产物 ⇒ 内部重写到 index.html（**完整 SPA 壳**，
+			#      与接入前的行为逐字一致）。⇒ 不会把 404 变成 200 空壳：回落的不是空文件，是 SPA 本体。
+			#      （实测见内部记录：不存在 id 返回 200 + SPA 壳，
+			#       存在 id 返回 200 + text/html + 产物内的 bl:render=prerender 标记。）
+			#   ③ 机检 scripts/check-prerender-wiring.mjs 断言：rewrite 目标 == 该页按约定算出的产物文件名、
+			#      清单里每个动态页都有产物（--require-artifacts 缺一页即红）、且本段两条 rewrite 必须
+			#      排在 `try_files` 之前（排在后面 = 死规则，机检会红）。
+			# ★ 正则只放行 ASCII 安全 id（与脚本侧 SAFE_ID 同口径）：其它字符不匹配 ⇒ 直接 SPA 回退，
+			#   不可能被拼成越界路径（`..`、`%2e` 之类进不来）。
+			@pp_story_dyn path_regexp pp_story_id ^/story/([A-Za-z0-9][A-Za-z0-9._-]*)/?$
+			rewrite @pp_story_dyn /prerendered/story-{re.pp_story_id.1}.html
+			@pp_event_dyn path_regexp pp_event_id ^/event/([A-Za-z0-9][A-Za-z0-9._-]*)/?$
+			rewrite @pp_event_dyn /prerendered/event-{re.pp_event_id.1}.html
+
+			# 预渲染 HTML 回源校验（no-cache + ETag/Last-Modified ⇒ 304）：口径承接已删除的
+			# server/ssr.mjs（其 no-cache 语义）——避免部署后仍吃旧预渲染壳。
+			@prerendered path /prerendered/*
+			header @prerendered Cache-Control "no-cache"
+
+			# Vite 产物文件名带内容哈希 ⇒ 长缓存。口径同样承接已删除的 server/ssr.mjs：
+			# 线上此前**没有任何** Cache-Control（ssr.mjs 从未接入生产）⇒ 本次随接入落到 Caddy，
+			# 不新增第二处实现（资产托管职责由本行独占）。
+			@assets path /assets/*
+			header @assets Cache-Control "public, max-age=31536000, immutable"
+
+ # favicon / logo（ 主审线索 2 修正）：`/logo.jpeg` 实测 **116,904 B 未压缩**，
+			# 此前无任何 Cache-Control ⇒ 每次首访都重下，占预渲染页真实首访预算的 ~42%（273.4KiB 口径）。
+			# 文件名不含内容哈希 ⇒ 不设 immutable；7 天 + 换图时改文件名（Caddyfile 与 index.html/news.html 同步）。
+			@favicon path /logo.jpeg
+			header @favicon Cache-Control "public, max-age=604800"
+
+			try_files {path} /index.html
+			file_server
+		}
+	}
+}

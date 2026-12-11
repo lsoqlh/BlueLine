@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.blueline.prerender</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/qinghongshi/BlueLine/deploy/local-launchd/rebuild-prerendered.sh</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/qinghongshi/BlueLine</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <!-- ★ 上线开关：PUBLISH=0 = 只本地重建不上传；
+         跑顺后把下面这行改成 1（或整段删掉该键），再重跑 install.sh 即可开始定时发布。 -->
+    <key>PUBLISH</key>
+    <string>0</string>
+  </dict>
+  <!-- 每 6 小时一次（01:17 / 07:17 / 13:17 / 19:17）：错开整点，避开日报与行情批刷高峰。
+       全量重建实测约 2–3 分钟；StartCalendarInterval 错过时刻会在下次唤醒时补跑一次。 -->
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Hour</key><integer>1</integer><key>Minute</key><integer>17</integer></dict>
+    <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>17</integer></dict>
+    <dict><key>Hour</key><integer>13</integer><key>Minute</key><integer>17</integer></dict>
+    <dict><key>Hour</key><integer>19</integer><key>Minute</key><integer>17</integer></dict>
+  </array>
+  <!-- 不在登录时立即跑：重建要占 CPU ~3 分钟，且首轮应由人手动 kickstart 验证。 -->
+  <key>RunAtLoad</key>
+  <false/>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>/Users/qinghongshi/BlueLine/server/logs/prerender.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/qinghongshi/BlueLine/server/logs/prerender.err.log</string>
+</dict>
+</plist>

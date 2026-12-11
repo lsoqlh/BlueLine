@@ -1,0 +1,24 @@
+# Blue Line 独立 Worker — systemd unit
+# 放置: /etc/systemd/system/blueline-worker.service
+# 然后: systemctl daemon-reload && systemctl enable --now blueline-worker
+
+[Unit]
+Description=Blue Line worker (management statements sync)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/blueline/server
+EnvironmentFile=/var/www/blueline/server/.env
+ExecStart=/usr/bin/node /var/www/blueline/server/worker.mjs
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/www/blueline/server
+
+[Install]
+WantedBy=multi-user.target

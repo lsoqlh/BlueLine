@@ -1,0 +1,243 @@
+@import './assets/fonts/noto-serif-sc.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0; 
+    
+    --paper: #F6F1E4;
+    --paper-2: #EFE8D6;
+    --ink: #201D16;
+    --ink-2: #5C5647;
+    --rule: #D9D0BA;
+    --up: #B93526;
+    --down: #16725A;
+    --blue: #2E4A6E;
+    --brass: #7A5E1C;
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    overflow-x: clip;
+    background: var(--paper);
+  }
+
+  html {
+    width: 100%;
+  }
+
+  * {
+    border-color: var(--rule);
+  }
+  body {
+    @apply bg-paper;
+    color: var(--ink);
+    margin: 0;
+  }
+  
+  body.consent-open {
+    padding-bottom: 96px;
+  }
+  @media (max-width: 639px) {
+    body.consent-open {
+      padding-bottom: 128px;
+    }
+  }
+}
+
+/* ── 账本字体（数据等宽本地打包；中文走系统字体栈，见 tailwind.fontFamily）── */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  src: url('./assets/fonts/ibm-plex-mono-500.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  src: url('./assets/fonts/ibm-plex-mono-600.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* ── 账本：印章（verdict seal）——全站签名元素，唯一值得花俏的地方 ──────────
+   三档「符号 + 轻标签」——✓ 命中 / − 部分 / ✗ 未中。
+   符号是主要语义（色盲亦分），颜色降为辅助：hit 黄铜金 brass / partial 中间灰 ink2 /
+   miss 深墨 ink（×paper 对比度均 ≥4.5）。墨迹感：multiply 压纸 + 微旋转 + 不规则边框。
+   2026-08-26 四态（verdict-three-state-design）：新增 unverifiable（？无法证实）——
+   「无证据」不是「错」，比 miss 更弱一级：ink2 字（对比度 6.47 ≥4.5）+ rule 淡边框，
+   与 partial（ink2 字 + ink2 边框）和 miss（ink 字 + ink 边框）区分开。
+   章只能盖在已裁决预测上，未裁决只有淡墨「待验证」虚线框。 */
+.seal {
+  flex: none;
+  margin-top: 2px;
+  padding: 1px 7px 2px;
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  border: 1.5px solid;
+  mix-blend-mode: multiply;
+  position: relative;
+  transform: rotate(-4deg);
+  border-radius: 3px 5px 4px 6px / 5px 3px 6px 4px;
+  box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.15);
+  white-space: nowrap;
+}
+/* 符号经 ::before 放大加粗为主视觉（三档各一字）；字色即章色，颜色只是辅助 */
+.seal::before {
+  font-size: 1.4em;
+  font-weight: 900;
+  line-height: 0;
+  vertical-align: -0.08em;
+  margin-right: 0.22em;
+}
+.seal.hit { color: var(--brass); border-color: var(--brass); }
+.seal.hit::before { content: '✓'; }
+.seal.partial { color: var(--ink-2); border-color: var(--ink-2); }
+.seal.partial::before { content: '−'; }
+.seal.miss { color: var(--ink); border-color: var(--ink); }
+.seal.miss::before { content: '✗'; }
+.seal.unverifiable { color: var(--ink-2); border-color: var(--rule); }
+.seal.unverifiable::before { content: '?'; }
+.seal.press { animation: seal-press 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+.seal-item:nth-child(2) .seal { animation-delay: 0.25s; }
+.seal-item:nth-child(3) .seal { animation-delay: 0.5s; }
+.seal-item:nth-child(4) .seal { animation-delay: 0.75s; }
+.seal-item:nth-child(5) .seal { animation-delay: 1s; }
+@keyframes seal-press {
+  0% { transform: scale(1.45) rotate(-12deg); opacity: 0; }
+  55% { transform: scale(0.96) rotate(-3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-4deg); }
+}
+.seal-pending {
+  font-size: 12px;
+  color: var(--ink-2);
+  letter-spacing: 0.2em;
+  border: 1px dashed var(--rule);
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+/* 纽交所式行情灯带：内容复制两份，平移 -50% 实现无缝循环 */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-tape-track {
+  /* 时长由 TickerTape 内联 animationDuration 按条目数动态设置，这里不提供默认值 */
+  animation-name: ticker-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.ticker-tape:hover .ticker-tape-track {
+  animation-play-state: paused;
+}
+
+/* 事件/卡片入场：轻微上浮淡入 */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 弹窗子窗口：缩放淡入 */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 0.2s ease-out both;
+}
+
+/* 滚动高亮的目标事件：呼吸光圈 */
+@keyframes ring-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(46, 74, 110, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(46, 74, 110, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(46, 74, 110, 0);
+  }
+}
+
+.animate-ring-pulse {
+  animation: ring-pulse 1.6s ease-out 3;
+}
+
+/* 路由加载指示条（，RouteLoadIndicator）：懒路由 chunk 在途时的顶部
+   indeterminate 进度条——1/3 宽墨色段从左侧滑入、向右滑出（无 JS 驱动）。 */
+@keyframes route-load-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.animate-route-load {
+  animation: route-load-slide 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-pop-in,
+  .animate-ring-pulse,
+  .animate-route-load,
+  .ticker-tape-track {
+    animation: none;
+  }
+}
+
+
+
+@media (max-width: 767px) {
+  button,
+  [role='button'] {
+    min-height: 44px;
+  }
+  nav[aria-label] a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+}
+.text-\[11px\] {
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}

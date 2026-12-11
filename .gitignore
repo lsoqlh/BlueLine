@@ -1,0 +1,131 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local secrets
+# 2026-09-14：`.env` 只匹配同名文件——`.env.bak-*` / `.env.local` 等派生物**不在覆盖范围**，
+# 曾在工作区留下含 12 个密钥的 `.env.bak-20260911-180037`（git add -A 会收进库）。
+# 改为通配 `.env.*`，示例模板显式放行。
+.env
+.env.*
+!server/.env.local.example
+
+# Local runtime data
+server/data.json
+server/backfill-cache.json
+server/usage-meter.json
+server/datapro-usage.json
+server/market-sync-failures.json
+server/market-sync-failures.json.bak-*
+server/eodhd-usage.json
+server/dividend-sync.json
+server/announcement-sync.json
+server/eodhd-news-backfill-ledger*.json
+server/eodhd-news-history-ledger*.json
+server/eodhd-news-cache.json
+server/eodhd-short-history.json
+server/entity-startdate-missing.json
+server/calendar-sync.json
+server/eodhd-no-coverage.json
+server/delisted-candidates.json
+server/pipeline-batch-ledger*.json
+server/reminder-log.json
+server/*.sqlite*
+backups/
+
+# Secrets & runtime data
+.env
+server/.env
+server/data.json*
+server/backfill-cache.json
+server/usage-meter.json
+server/datapro-usage.json
+server/market-sync-failures.json
+server/market-sync-failures.json.bak-*
+server/eodhd-usage.json
+server/dividend-sync.json
+server/announcement-sync.json
+server/eodhd-news-backfill-ledger*.json
+server/eodhd-news-history-ledger*.json
+server/eodhd-news-cache.json
+server/eodhd-short-history.json
+server/entity-startdate-missing.json
+server/calendar-sync.json
+server/eodhd-no-coverage.json
+server/delisted-candidates.json
+server/pipeline-batch-ledger*.json
+server/commodity-spot-usage.json
+server/industry-semi.json
+server/industry-auto.json
+server/*.sqlite*
+backups/
+
+# Review/CDP temporary artifacts (screenshots, audit scripts)
+.review-tmp/
+
+# DSH 体检/审计临时产物（截图、探测脚本、报告）——非产品代码
+.dsh-artifacts/
+
+# DSH 本地插件源码（如右侧栏 BlueLine 预览），不属于站点产品代码
+.dsh/
+
+# QA evidence directory (review snapshots, screenshots, DOM/API dumps)
+.qa-evidence/
+.verify/
+server/hkex-boardlot.json
+server/pdf-cache.json
+scripts/.relation-extract-usage.json
+scripts/.datapro-usage.json
+server/param-extract-sync.json
+
+# 账本变更哨兵基线（P1b，2026-09-09；机器本地，随代码变更 --update 重建）
+.ledger-hash.json
+
+# FDIC RIS bulk cache (186MB zip, data-pipeline)
+server/.ris-cache/
+
+# 本地 worker 新增台账（2026-09-19）
+server/dividend-lookahead-sync.json
+
+# 开源前移出的内部资料（台账/证据/无关项目），不进 git
+.archive-internal/
+
+# 历史重写工作区（镜像克隆与工具），不进 git
+.history-rewrite/
+
+# 社媒卡片模板：本地数据与渲染产物（示例数据 data.example.json 保留）
+templates/cards/out/
+templates/cards/data.json
+
+# 测试临时目录（中断残留）
+.tmp-*/
+
+# 公开导出暂存目录
+.publish/
+
+# 本地 soak 账本（运行时产物）
+soak-ledger.md
+
+# AI 助手本地目录
+.claude/
