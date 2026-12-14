@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** 合规/文档类静态页的章节块：宋体小标题 + 正文，账本栏线分隔。
+/** 合规/文档类静态页的章节块：宋体小标题 + 正文，记录栏线分隔。
  * 供「关于 / 方法论文档 / 隐私政策」等页面复用，保持统一的纸墨排版。 */
 export default function ProseSection({
   id,

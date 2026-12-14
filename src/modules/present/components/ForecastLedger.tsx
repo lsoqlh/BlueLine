@@ -16,7 +16,7 @@ import { terminalStockUrlOf } from '@/modules/present/components/terminal/termin
  * （RATE_MIN=5 是「是否显示百分比」的门槛；本阈值是「显示了也得标注不稳」的门槛，两者不互替。） */
 const SAMPLE_LOW = 30
 
-/** 可证实分母（命中 + 未中）——命中率唯一的分母；部分/无法证实永不计入。 */
+/** 可证实分母（命中 + 未中）——命中率唯一的分母；部分/无法验证永不计入。 */
 const verifiableOf = (r: TrackRecord) => r.hit + r.miss
 
 /** 命中率文案的诚实三态（口径：不许没有分母的 43%）：
@@ -26,7 +26,7 @@ const verifiableOf = (r: TrackRecord) => r.hit + r.miss
  * ⚠ 任何态都带分母或明说没有样本——分母永远与百分比同屏。 */
 function rateWithDenominator(r: TrackRecord): string {
   const done = verifiableOf(r)
-  if (done === 0) return '暂无已裁决样本'
+  if (done === 0) return '暂无已验证样本'
   if (r.rate == null) return `—（${r.hit}/${done} 可证实，不足 ${RATE_MIN} 笔）`
   const base = `${Math.round(r.rate * 100)}%（${r.hit}/${done} 可证实）`
   return done < SAMPLE_LOW ? `${base} · 样本少` : base
@@ -56,10 +56,10 @@ function pendingValueScore(s: SealEntry, now: number): number {
 
 /** 命中率口径说明（诚实标注 tooltip 化）：正文只留计数，
  * 口径大段收进「命中率」字样 hover（与 Methodology 页同口径，站内不再二重平铺）。 */
-const RATE_NOTE = '命中率 = 命中 ÷（命中 + 未中），部分兑现与无法证实单独计数、均不计入分母，可证实（命中+未中）满 5 笔才显示。已确认日程（已公告的财报日/政策生效日等，非推测）另栏标注、不计入命中率。预测到期后用实际动态核对：对了盖「命中」、核心进展已发生但未完全达成盖「部分」、错了盖「未中」、查无任何证据盖「无法证实」、未到期显示「待验证」。'
+const RATE_NOTE = '命中率 = 命中 ÷（命中 + 未中），部分命中与无法验证单独计数、均不计入分母，可证实（命中+未中）满 5 笔才显示。已确认日程（已公告的财报日/政策生效日等，非推测）另栏标注、不计入命中率。预测到期后用实际动态核对：对了盖「命中」、核心进展已发生但未完全达成盖「部分」、错了盖「未中」、查无任何证据盖「无法验证」、未到期显示「待验证」。'
 
 /** 主数字的「?」口径 tooltip——与 RATE_NOTE 同源，按行列明分子分母含义与排除项。 */
-const EVENT_RATE_NOTE = `事件预测命中率 = 命中 ÷（命中 + 未中）。部分兑现与无法证实单独计数、均不计入分母；已确认日程（已公告的财报日/政策生效日等，非推测）另栏标注、不计入；可证实（命中+未中）满 ${RATE_MIN} 笔才显示百分比，未满只展示真实计数；低于 ${SAMPLE_LOW} 笔另标「样本少」——小样本百分比波动大，不要当稳定胜率。命中率旁边永远同时给出「命中/可证实」的分子分母。`
+const EVENT_RATE_NOTE = `事件预测命中率 = 命中 ÷（命中 + 未中）。部分命中与无法验证单独计数、均不计入分母；已确认日程（已公告的财报日/政策生效日等，非推测）另栏标注、不计入；可证实（命中+未中）满 ${RATE_MIN} 笔才显示百分比，未满只展示真实计数；低于 ${SAMPLE_LOW} 笔另标「样本少」——小样本百分比波动大，不要当稳定胜率。命中率旁边永远同时给出「命中/可证实」的分子分母。`
 
 /** 条目链接：个股（核心市场）→ 四栏终端视图；专题/非核心市场个股 → 原专题页 /story/:id。 */
 function sealLinkOf(story: Story): string {
@@ -76,9 +76,9 @@ interface SealEntry {
   verdict: 'hit' | 'partial' | 'miss' | 'unverifiable' | null
   note?: string
   confidence?: 'high' | 'medium' | 'low'
-  /** 预测生成时 LLM 给出的推测依据（rationale），账本条目以淡墨灰小字展示 */
+  /** 预测生成时 LLM 给出的推测依据（rationale），记录条目以淡墨灰小字展示 */
   rationale?: string
-  /** 可裁决 rubric：裁决来源 / 证伪条件；缺失时页面不渲染这两行。 */
+  /** 可验证 rubric：验证来源 / 证伪条件；缺失时页面不渲染这两行。 */
   resolutionSource?: string
   falsification?: string
   /** 事件预测生成时分类：date_sensitive（硬日期）| date_insensitive（观察期）。 */
@@ -93,7 +93,7 @@ interface SealEntry {
   valueTotal?: number
 }
 
-/** 从一组专题里聚合所有预测凭证（已裁决事件预测 → 章；进行中 → 待验证）。 */
+/** 从一组专题里聚合所有预测凭证（已验证事件预测 → 章；进行中 → 待验证）。 */
 function collectSeals(stories: Story[]): SealEntry[] {
   const out: SealEntry[] = []
   for (const s of stories) {
@@ -117,7 +117,7 @@ function collectSeals(stories: Story[]): SealEntry[] {
 }
 
 /**
- * 账本右栏「分析账本」：全站签名模块。每一笔已裁决预测落一枚印章（命中=黄铜金 /
+ * 记录右栏「预测复盘」：全站签名模块。每一笔已验证预测落一枚印章（命中=黄铜金 /
  * 未中=淡墨灰），未到期只有淡墨「待验证」。tabs：全部 / 我的关注 / 当前品类。
  * 统计口径复用 src/modules/present/lib/signals.ts 的 eventRecord 函数族。
  */
@@ -128,15 +128,15 @@ export default function ForecastLedger({
   tab?: LedgerTab; onTabChange?: (t: LedgerTab) => void
 }) {
   const [innerTab, setInnerTab] = useState<LedgerTab>('all')
-  // 已复盘区默认收起（terminal-ux-review）：汇总行 + 点开展开——账本文字量极大
+  // 已复盘区默认收起（terminal-ux-review）：汇总行 + 点开展开——记录文字量极大
   // 首屏先看汇总与待验证；历史明细不删，展开即完整。待验证区保持展开（信任主视觉）。
   const [showGraded, setShowGraded] = useState(false)
   const activeTab = tab ?? innerTab
   const setActiveTab = (t: LedgerTab) => { if (onTabChange) onTabChange(t); else setInnerTab(t) }
-  // 账本面的战绩表头读 story.record（服务端只读聚合）。服务端以 `?detail=omit`
+  // 记录面的战绩表头读 story.record（服务端只读聚合）。服务端以 `?detail=omit`
   // 形态下发时 record 不在 /api/state 里 → 本组件挂载时补取一次 GET /api/records，按
   // **stories 出发取 records[s.id]** 贴回（不得遍历 records 键=会多渲染幽灵专题；不得读
-  // 全账本口径的 totals=与投影求和数值不等、且用聚合填某一行是语义错误
+  // 全记录口径的 totals=与投影求和数值不等、且用聚合填某一行是语义错误
   // 见 src/modules/present/lib/storyDetail.ts）。defaultDetail='full' 时该调用是 no-op，一个请求都不发。
   const { ensureStoryRecords } = useNews()
   useEffect(() => {
@@ -144,7 +144,7 @@ export default function ForecastLedger({
   }, [ensureStoryRecords])
 
   const allSeals = useMemo(() => collectSeals(stories), [stories])
-  // 同类历史：同专题标签 + 同 sensitivity 的已裁决样本；n>=5 才展示
+  // 同类历史：同专题标签 + 同 sensitivity 的已验证样本；n>=5 才展示
   // 不让单条预测看起来像有统计支撑。不是 regime 分层，只是最小可核对参照。
   const historyByKey = useMemo(() => {
     const out = new Map<string, { hit: number; miss: number; n: number }>()
@@ -168,7 +168,7 @@ export default function ForecastLedger({
   const seals = useMemo(() => collectSeals(scopedStories), [scopedStories])
   const graded = useMemo(() => seals.filter((s) => s.verdict), [seals])
   // 汇总行的分项计数从 graded 列表自算（与展开后的列表严格一致；不用 rec——
-  // rec 走 forecast_events 全量真源，JSON 有 20 条封顶，两者在深账本故事上会错位）
+  // rec 走 forecast_events 全量真源，JSON 有 20 条封顶，两者在深记录故事上会错位）
   const gradedHit = graded.filter((s) => s.verdict === 'hit').length
   const gradedMiss = graded.filter((s) => s.verdict === 'miss').length
   const gradedPartial = graded.filter((s) => s.verdict === 'partial').length
@@ -194,7 +194,7 @@ export default function ForecastLedger({
     [scopedStories],
   )
   // 公共命中率按 date_precision 拆分（价值模型）：day/week/month 三列
-  // 各自独立命中率，沿用同一 ≥5 笔门槛（signals 统一裁决，partial 不进分母）。
+  // 各自独立命中率，沿用同一 ≥5 笔门槛（signals 统一验证，partial 不进分母）。
   const precRecs = useMemo(
     () => ({
       day: eventRecordByPrecision(scopedStories, 'day'),
@@ -205,17 +205,17 @@ export default function ForecastLedger({
   )
   // 确认型/前瞻型分栏计数：确认型 = predType 'calendar'
   // （已公告的日历事实，命中率高但零信息量，signals.isResultPrediction 同源不计入命中率）；
-  // 主行「事件预测」口径即前瞻型（result）。确认型条目到期不裁决、永不移出待验证
-  // （服务端裁决选题过滤 pred_type='result'，实锤），故子行只报待验证数
-  // 不设「已裁决」位（结构性恒 0 的数字不展示）。计数与账本列表同口径（前端可
-  // 条目），非全库账本真源——tooltip 如实标注。
+  // 主行「事件预测」口径即前瞻型（result）。确认型条目到期不验证、永不移出待验证
+  // （服务端验证选题过滤 pred_type='result'，实锤），故子行只报待验证数
+  // 不设「已验证」位（结构性恒 0 的数字不展示）。计数与记录列表同口径（前端可
+  // 条目），非全库记录真源——tooltip 如实标注。
   const confirmSeals = useMemo(() => seals.filter((s) => s.predType === 'calendar'), [seals])
   const confirmPending = confirmSeals.filter((s) => !s.verdict).length
   const pct = eventRec.rate == null ? '—' : `${Math.round(eventRec.rate * 100)}%`
   // 事件账的分母：eventDone = 可证实（命中+未中）。
   const eventDone = verifiableOf(eventRec)
   // 确认型日历事实到期日判定（本地历日）：已过期的条目展示「事实已到期」章替代
-  // 「待验证」——它不会被裁决，诚实标注避免暗示将来会盖「命中/未中」。
+  // 「待验证」——它不会被验证，诚实标注避免暗示将来会盖「命中/未中」。
   const nowD = new Date()
   const todayStr = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`
   const expiredCalendar = (s: SealEntry) =>
@@ -231,23 +231,23 @@ export default function ForecastLedger({
     return dates[0] ?? '待定'
   }, [pending])
 
-  // 宏观形态：裁决依据覆盖不足时只展示未裁决情景，不把小样本统计包装成公开战绩。
+  // 宏观形态：验证依据覆盖不足时只展示待验证预测，不把小样本统计包装成公开战绩。
   // 放在所有 hooks 之后、compact/full 渲染之前，保证两种布局共用同一套筛选与分页状态。
   if (MACRO_MODE) {
     const scenarios = pending.filter((s) => s.predType !== 'calendar')
     const shown = scenarios.slice(0, compact ? 3 : visiblePending)
     return (
-      <section data-ledger-mode="scenario" data-scenario-count={scenarios.length} aria-label="情景账本（未裁决）" className="border border-ink px-3 py-3">
+      <section data-ledger-mode="scenario" data-scenario-count={scenarios.length} aria-label="待验证预测" className="border border-ink px-3 py-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="font-serif text-[15px] font-bold tracking-[0.12em] text-ink">情景账本（未裁决）</h2>
-          <span className="font-mono text-[11px] tabular-nums text-ink2">当前情景 {scenarios.length} 条</span>
+          <h2 className="font-serif text-[15px] font-bold tracking-[0.12em] text-ink">待验证预测</h2>
+          <span className="font-mono text-[11px] tabular-nums text-ink2">当前预测 {scenarios.length} 条</span>
         </div>
         <p className="mt-1 text-[11px] leading-5 text-ink2">
-          当前裁决依据覆盖不足，这里只保留 AI 生成的事件情景、依据与核对线索，不发布战绩或胜率；情景不是已验证事实。
+          这些是尚未验证的预测。每条都写清判断依据、来源，以及什么情况下算错。
         </p>
         {!compact && (
-          <div className="mb-2 mt-3 flex gap-0 border-b border-rule" aria-label="情景范围">
-            {([['all', '全部'], ['watch', '我的关注'], ['cat', '当前筛选']] as [LedgerTab, string][]).map(([id, label]) => (
+          <div className="mb-2 mt-3 flex gap-0 border-b border-rule" aria-label="预测范围">
+            {([['all', '全部'], ['watch', '我的关注'], ['cat', '当前分类']] as [LedgerTab, string][]).map(([id, label]) => (
               <button
                 key={id}
                 type="button"
@@ -261,22 +261,22 @@ export default function ForecastLedger({
           </div>
         )}
         {shown.length === 0 ? (
-          <p data-scenario-empty className="mt-3 border-t border-rule pt-3 text-[12px] leading-5 text-ink2">当前范围暂无未裁决事件情景。</p>
+          <p data-scenario-empty className="mt-3 border-t border-rule pt-3 text-[12px] leading-5 text-ink2">当前范围暂无待验证预测。</p>
         ) : (
           <ol className={cn(!compact && 'mt-2 border-t border-rule')}>
             {shown.map((s, i) => (
               <li key={`scenario-${s.story.id}-${s.at}-${i}`} className="border-b border-rule py-2.5 last:border-b-0">
                 <div className="flex items-start gap-2.5">
-                  <span className="shrink-0 rounded-none border border-ink2/40 px-1.5 py-0.5 text-[10px] leading-4 text-ink2">未裁决</span>
+                  <span className="shrink-0 rounded-none border border-ink2/40 px-1.5 py-0.5 text-[10px] leading-4 text-ink2">待验证</span>
                   <div className="min-w-0 flex-1">
                     <Link to={sealLinkOf(s.story)} className="block text-[13px] font-semibold leading-6 text-ink hover:underline">{s.text}</Link>
                     {s.rationale && (
-                      <p className="mt-1 text-[11px] leading-5 text-ink2"><span className="font-semibold text-brass">依据：</span><CleanText text={s.rationale} /></p>
+                      <p className="mt-1 max-w-[78ch] text-[11px] leading-5 text-ink2"><span className="font-semibold text-brass">依据：</span><CleanText text={s.rationale} /></p>
                     )}
-                    {s.resolutionSource && <p className="mt-0.5 text-[11px] leading-5 text-ink2"><span className="font-semibold">核对来源：</span>{s.resolutionSource}</p>}
-                    {s.falsification && <p className="mt-0.5 text-[11px] leading-5 text-ink2"><span className="font-semibold">证伪条件：</span>{s.falsification}</p>}
+                    {s.resolutionSource && <p className="mt-0.5 max-w-[78ch] text-[11px] leading-5 text-ink2"><span className="font-semibold">来源：</span>{s.resolutionSource}</p>}
+                    {s.falsification && <p className="mt-0.5 max-w-[78ch] text-[11px] leading-5 text-ink2"><span className="font-semibold">什么情况下算错：</span>{s.falsification}</p>}
                     <p className="mt-1 text-[11px] leading-4 text-ink2">
-                      {s.sensitivity === 'date_insensitive' ? '观察窗口：持续观察' : `情景日期：${fmtDate(s.at)}`} · {s.story.title}
+                      {s.sensitivity === 'date_insensitive' ? '观察窗口：持续观察' : `预测日期：${fmtDate(s.at)}`} · {s.story.title}
                     </p>
                   </div>
                 </div>
@@ -290,7 +290,7 @@ export default function ForecastLedger({
             onClick={() => setVisiblePending((n) => n + 40)}
             className="mt-2 min-h-11 w-full rounded-none border border-rule px-3 py-2 text-[12px] text-ink2 transition hover:border-ink2 hover:text-ink"
           >
-            显示更多情景（剩余 {scenarios.length - visiblePending} 条）
+            显示更多预测（剩余 {scenarios.length - visiblePending} 条）
           </button>
         )}
       </section>
@@ -306,17 +306,17 @@ export default function ForecastLedger({
     return (
       <div className="border border-ink px-3 py-2">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="shrink-0 whitespace-nowrap font-serif text-[13px] font-bold tracking-[0.2em] text-ink">分析账本</span>
+          <span className="shrink-0 whitespace-nowrap font-serif text-[13px] font-bold tracking-[0.2em] text-ink">预测复盘</span>
           <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink2">待验证 {pending.length}</span>
         </div>
         {/* 命中率脚注化：诚实注脚而非招牌大数字（可证实分母满 5 才显示率，用墨色不用朱砂红）。
- 实测修正：未满 5 时真实计数「命中/未中/部分/无法证实」永远可见，
+ 实测修正：未满 5 时真实计数「命中/未中/部分/无法验证」永远可见，
  不再只写「已复盘 N 笔」藏拆分。 */}
         <p className="mt-1 text-[11px] leading-5 text-ink2">
           {done < RATE_MIN ? (
-            <span>已公开复盘 {decided} 笔 · {verdictCountLabel(eventRec)} · 满 {RATE_MIN} 笔可证实后显示<span className="cursor-help underline decoration-rule underline-offset-2" title={RATE_NOTE}>命中率</span> · 本条到期后如实裁决</span>
+            <span>已公开复盘 {decided} 笔 · {verdictCountLabel(eventRec)} · 满 {RATE_MIN} 笔可证实后显示<span className="cursor-help underline decoration-rule underline-offset-2" title={RATE_NOTE}>命中率</span> · 本条到期后如实验证</span>
           ) : (
-            <span>命中率 <span className="font-mono tabular-nums text-ink">{pct}</span>（{eventRec.hit}/{done}）{eventRec.partial > 0 ? ` · 部分 ${eventRec.partial}` : ''}{eventRec.unverifiable > 0 ? ` · 无法证实 ${eventRec.unverifiable}` : ''} · 已公开复盘 {decided} 笔</span>
+            <span>命中率 <span className="font-mono tabular-nums text-ink">{pct}</span>（{eventRec.hit}/{done}）{eventRec.partial > 0 ? ` · 部分 ${eventRec.partial}` : ''}{eventRec.unverifiable > 0 ? ` · 无法验证 ${eventRec.unverifiable}` : ''} · 已公开复盘 {decided} 笔</span>
           )}
         </p>
         {seals.length > 0 && (
@@ -330,9 +330,9 @@ export default function ForecastLedger({
                 ) : s.verdict === 'miss' ? (
                   <span className="seal miss press">未中</span>
                 ) : s.verdict === 'unverifiable' ? (
-                  <span className="seal unverifiable press">无法证实</span>
+                  <span className="seal unverifiable press">无法验证</span>
                 ) : expiredCalendar(s) ? (
-                  <span className="seal-pending" title="已确认日程已到期——不作预测裁决、不计入命中率">事实已到期</span>
+                  <span className="seal-pending" title="已确认日程已到期——不作预测验证、不计入命中率">事实已到期</span>
                 ) : (
                   <span className="seal-pending">待验证</span>
                 )}
@@ -345,7 +345,7 @@ export default function ForecastLedger({
                       <span className="font-semibold text-brass">依据：</span><CleanText text={s.rationale} />
                     </p>
                   )}
-                  {s.resolutionSource && <p className="mt-0.5 text-[11px] leading-5 text-ink2"><span className="font-semibold text-ink2">裁决来源：</span>{s.resolutionSource}</p>}
+                  {s.resolutionSource && <p className="mt-0.5 text-[11px] leading-5 text-ink2"><span className="font-semibold text-ink2">验证来源：</span>{s.resolutionSource}</p>}
                   {s.falsification && <p className="mt-0.5 text-[11px] leading-5 text-ink2"><span className="font-semibold text-ink2">证伪条件：</span>{s.falsification}</p>}
                 </div>
               </div>
@@ -366,7 +366,7 @@ export default function ForecastLedger({
           <span className="font-mono text-[12px] tabular-nums text-ink2">命中 0</span>
           <span className="font-mono text-[12px] tabular-nums text-ink2">未中 0</span>
           <span className="font-mono text-[12px] tabular-nums text-ink2">部分 0</span>
-          <span className="font-mono text-[12px] tabular-nums text-ink2">无法证实 0</span>
+          <span className="font-mono text-[12px] tabular-nums text-ink2">无法验证 0</span>
           <span className="ml-auto font-mono text-[11px] tracking-[0.2em] text-ink2">待验证 0</span>
         </div>
       </div>
@@ -375,7 +375,7 @@ export default function ForecastLedger({
 
   return (
     <div>
-      {/* 常驻收起按钮：sticky 顶栏——展开态下挂在账本根容器（包含
+      {/* 常驻收起按钮：sticky 顶栏——展开态下挂在记录根容器（包含
 已复盘 + 待验证全部滚动范围），滑到任意位置都保持在滚动区顶部可点（sticky 吸附
 相对 TerminalShell main 滚动容器；collapsed 时不渲染、无占位）。 */}
       {showGraded && graded.length > 0 && (
@@ -391,7 +391,7 @@ export default function ForecastLedger({
         </div>
       )}
       <div className="mb-2 flex gap-0 border-b border-rule">
-        {([['all', '全部'], ['watch', '我的关注'], ['cat', '当前筛选']] as [LedgerTab, string][]).map(([id, label]) => (
+        {([['all', '全部'], ['watch', '我的关注'], ['cat', '当前分类']] as [LedgerTab, string][]).map(([id, label]) => (
           <button
             key={id}
             type="button"
@@ -413,7 +413,7 @@ export default function ForecastLedger({
             <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono tabular-nums text-ink">
               <span className="text-[11px] text-ink2">命中率</span>
               {eventDone === 0 ? (
-                <span className="text-[15px] font-semibold">样本不足 · 暂无已裁决样本</span>
+                <span className="text-[15px] font-semibold">样本不足 · 暂无已验证样本</span>
               ) : eventDone < SAMPLE_LOW ? (
                 <>
                   <span
@@ -437,15 +437,15 @@ export default function ForecastLedger({
             <p className="mt-0.5 text-[12px] leading-5 text-ink2" data-ledger-headline>
               已复盘 {graded.length} 笔 · 可证实 {eventDone} 笔
               {eventDone < SAMPLE_LOW ? ` · 满 ${SAMPLE_LOW} 笔才谈稳定命中率` : ''}
-              {eventRec.partial + eventRec.unverifiable > 0 ? ` · 部分/无法证实 ${eventRec.partial + eventRec.unverifiable} 笔不计入分母` : ''}
+              {eventRec.partial + eventRec.unverifiable > 0 ? ` · 部分/无法验证 ${eventRec.partial + eventRec.unverifiable} 笔不计入分母` : ''}
             </p>
             <details data-block="ledger-breakdown" className="mt-1 border-t border-rule pt-1">
               <summary className="min-h-11 cursor-pointer list-inside text-[11px] leading-4 text-ink2">
                 分项与口径（日期敏感 / 精度 / 已确认日程）
               </summary>
               <div className="mt-1">
-                {/* 按日期敏感性拆两本子账：日期敏感（硬日期裁决）vs 持续观察（观察期裁决）。
- 各自独立命中率，沿用同一 ≥5 笔门槛（由 signals 统一裁决，partial/unverifiable 不进分母）。 */}
+                {/* 按日期敏感性拆两本子账：日期敏感（硬日期验证）vs 持续观察（观察期验证）。
+ 各自独立命中率，沿用同一 ≥5 笔门槛（由 signals 统一验证，partial/unverifiable 不进分母）。 */}
                 {([['date_sensitive', '日期敏感'], ['date_insensitive', '持续观察']] as const).map(([key, label]) => {
                   const r = sensRecs[key]
                   return (
@@ -454,29 +454,29 @@ export default function ForecastLedger({
                       {/* 子账同样带分母（口径不许只修头条）：命中率永远写成
   「43%（10/23 可证实）」；<30 笔由 rateWithDenominator 追加「样本少」。 */}
                       <span className="text-ink">命中率 {rateWithDenominator(r)}</span>
-                      <span>命中 {r.hit} · 未中 {r.miss}{r.partial > 0 ? ` · 部分 ${r.partial}` : ''}{r.unverifiable > 0 ? ` · 无法证实 ${r.unverifiable}` : ''}</span>
+                      <span>命中 {r.hit} · 未中 {r.miss}{r.partial > 0 ? ` · 部分 ${r.partial}` : ''}{r.unverifiable > 0 ? ` · 无法验证 ${r.unverifiable}` : ''}</span>
                     </div>
                   )
                 })}
                 {/* 公共命中率按日期精度拆分（价值模型）：day/week/month 分列——「日期越模糊
- 命中率越高但价值越低」的取舍在这里如实可。窗口口径与裁决同源（month=当月最后一天）。 */}
+ 命中率越高但价值越低」的取舍在这里如实可。窗口口径与验证同源（month=当月最后一天）。 */}
                 {([['day', '当日'], ['week', '当周'], ['month', '当月']] as const).map(([key, label]) => {
                   const r = precRecs[key]
                   return (
                     <div key={key} className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 border-t border-rule pt-1 font-mono text-[11px] tabular-nums text-ink2">
                       <span className="shrink-0 tracking-wide text-ink2">精度·{label}</span>
                       <span className="text-ink">命中率 {rateWithDenominator(r)}</span>
-                      <span>命中 {r.hit} · 未中 {r.miss}{r.partial > 0 ? ` · 部分 ${r.partial}` : ''}{r.unverifiable > 0 ? ` · 无法证实 ${r.unverifiable}` : ''}</span>
+                      <span>命中 {r.hit} · 未中 {r.miss}{r.partial > 0 ? ` · 部分 ${r.partial}` : ''}{r.unverifiable > 0 ? ` · 无法验证 ${r.unverifiable}` : ''}</span>
                     </div>
                   )
                 })}
                 {/* 确认型/前瞻型分栏：确认型=已公告的日历事实
   （财报日/回购计划等），命中率高但零信息量——单独标注、不计入任何命中率；
-  主行「事件预测」口径即前瞻型。到期不裁决故只报待验证数。
-  计数为本页账本列表可见条目（非全库账本真源）。 */}
+  主行「事件预测」口径即前瞻型。到期不验证故只报待验证数。
+  计数为本页记录列表可见条目（非全库记录真源）。 */}
                 <div
                   className="mt-1 flex flex-wrap items-baseline gap-1.5 border-t border-rule pt-1 font-mono text-[11px] tabular-nums text-ink2"
-                  title="已确认日程=已公告的日历日程（财报日/政策生效日/回购计划等，非推测），命中率高但零信息量——单独标注、不计入命中率；已确认日程到期后不作裁决。主行「事件预测」即前瞻型（未发生前瞻）。计数为本页账本列表可见条目，非全库账本真源。"
+                  title="已确认日程=已公告的日历日程（财报日/政策生效日/回购计划等，非推测），命中率高但零信息量——单独标注、不计入命中率；已确认日程到期后不作验证。主行「事件预测」即前瞻型（未发生前瞻）。计数为本页记录列表可见条目，非全库记录真源。"
                 >
                   <span className="shrink-0 cursor-help tracking-wide text-ink2 underline decoration-rule underline-offset-2">已确认的日程（非推测）</span>
                   <span className="text-ink">待验证 {confirmPending}</span>
@@ -493,19 +493,19 @@ export default function ForecastLedger({
           </span>
         </div>
         {/* 口径脚注（trader 「页脚补一句口径说明」）：
-  确认型/前瞻型分栏的账本口径一行说明——定义正文内联（触屏零 hover 可达），细节全文进 title hover。 */}
+  确认型/前瞻型分栏的记录口径一行说明——定义正文内联（触屏零 hover 可达），细节全文进 title hover。 */}
         <p
           className="mt-1 cursor-help border-t border-rule pt-1 text-[11px] leading-4 text-ink2 underline decoration-rule underline-offset-2"
-          title="命中率只含事实锚定型前瞻预测：命中 ÷（命中+未中），部分兑现与无法证实单独计数、均不计入分母，可证实满 5 笔才显示。已确认日程到期后不作裁决（日历日程已过，无需预测对错）。"
+          title="命中率只含事实锚定型前瞻预测：命中 ÷（命中+未中），部分命中与无法验证单独计数、均不计入分母，可证实满 5 笔才显示。已确认日程到期后不作验证（日历日程已过，无需预测对错）。"
         >
-          口径：命中率只含事实锚定型前瞻预测——已确认日程（已公告的日历日程，非推测）另栏标注、不计入；部分 / 无法证实不计入分母。
+          口径：命中率只含事实锚定型前瞻预测——已确认日程（已公告的日历日程，非推测）另栏标注、不计入；部分 / 无法验证不计入分母。
         </p>
       </div>
 
-      {/* 冷启动预告：0 已裁决但有待验证时，把「满屏 —」转成「命中率将如何产生」的可预期预告。
+      {/* 冷启动预告：0 已验证但有待验证时，把「满屏 —」转成「命中率将如何产生」的可预期预告。
   否则访客以为「公开复盘」还没工作（卖点落空）。
   诚实标注核对 B15 精简：只留「命中率尚未产生」+「最早到期」，
-  裁决机制大段与「首批裁决…」承诺删除（口径 hover 与 Methodology 页已有）。 */}
+  验证机制大段与「首批验证…」承诺删除（口径 hover 与 Methodology 页已有）。 */}
       {eventRec.hit + eventRec.miss === 0 && pending.length > 0 && (
         <div className="mb-3 border border-rule bg-paper2/30 px-3 py-2 text-[11px] leading-5 text-ink2">
           <div className="flex flex-wrap items-center gap-2">
@@ -516,7 +516,7 @@ export default function ForecastLedger({
       )}
 
       <div>
-        {/* 已复盘区：有已裁决行 → 汇总行 + 明细；确实 0 行 → 不渲染本区
+        {/* 已复盘区：有已验证行 → 汇总行 + 明细；确实 0 行 → 不渲染本区
   （"真的没有"是事实，与"没取到"不同）。 */}
         {graded.length > 0 && (
           <>
@@ -530,15 +530,15 @@ export default function ForecastLedger({
             >
               <span className="shrink-0">已复盘 {graded.length} 笔</span>
               <span className="font-normal tracking-normal tabular-nums">
-                命中 {gradedHit} · 未中 {gradedMiss}{gradedPartial > 0 ? ` · 部分 ${gradedPartial}` : ''}{gradedUnverifiable > 0 ? ` · 无法证实 ${gradedUnverifiable}` : ''}
+                命中 {gradedHit} · 未中 {gradedMiss}{gradedPartial > 0 ? ` · 部分 ${gradedPartial}` : ''}{gradedUnverifiable > 0 ? ` · 无法验证 ${gradedUnverifiable}` : ''}
               </span>
               <span className="ml-auto shrink-0 font-normal tracking-normal">{showGraded ? '收起 ▴' : '展开 ▾'}</span>
             </button>
             {showGraded && (
               <div className="relative">
-                {/* A：按裁决分组（命中 → 部分 → 未中 → 无法证实），组内时间轴倒序
+                {/* A：按验证分组（命中 → 部分 → 未中 → 无法验证），组内时间轴倒序
   （graded 全局已按 at 倒序，分组投影保持其序）；6 条硬顶已删——全部可回看 */}
-                {([['hit', '命中'], ['partial', '部分'], ['miss', '未中'], ['unverifiable', '无法证实']] as const).map(([key, label]) => {
+                {([['hit', '命中'], ['partial', '部分'], ['miss', '未中'], ['unverifiable', '无法验证']] as const).map(([key, label]) => {
                   const rows = graded.filter((s) => s.verdict === key)
                   if (rows.length === 0) return null
                   return (
@@ -561,7 +561,7 @@ export default function ForecastLedger({
                                 <span className="font-semibold text-brass">依据：</span><CleanText text={s.rationale} />
                               </p>
                             )}
-                            {s.resolutionSource && <p className="mt-0.5 text-[11px] leading-5 text-ink2"><span className="font-semibold text-ink2">裁决来源：</span>{s.resolutionSource}</p>}
+                            {s.resolutionSource && <p className="mt-0.5 text-[11px] leading-5 text-ink2"><span className="font-semibold text-ink2">验证来源：</span>{s.resolutionSource}</p>}
                             {s.falsification && <p className="mt-0.5 text-[11px] leading-5 text-ink2"><span className="font-semibold text-ink2">证伪条件：</span>{s.falsification}</p>}
                             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-ink2">
                               <span>事件预测 · {fmtDate(s.at)}
@@ -611,31 +611,31 @@ export default function ForecastLedger({
             {pending.slice(0, visiblePending).map((s, i) => (
               <div key={`p-${s.story.id}-${s.at}-${i}`} className="seal-item flex items-start gap-3 border-b border-rule py-1.5 last:border-b-0">
                 {expiredCalendar(s) ? (
-                  <span className="seal-pending" title="已确认日程已到期——不作预测裁决、不计入命中率">事实已到期</span>
+                  <span className="seal-pending" title="已确认日程已到期——不作预测验证、不计入命中率">事实已到期</span>
                 ) : (
                   <span className="seal-pending">待验证</span>
                 )}
                 <div className="min-w-0 flex-1">
                   <Link to={sealLinkOf(s.story)} className="block text-[12px] leading-[1.75] text-ink hover:underline">{s.text}</Link>
                   {!s.resolutionSource && (
-                    <span className="ml-1 inline-block rounded-none border border-ink2/40 px-1 py-px text-[10px] leading-4 text-ink2" title="未提供裁决来源/证伪条件，按情景展示；不冒充可裁决预测">情景</span>
+                    <span className="ml-1 inline-block rounded-none border border-ink2/40 px-1 py-px text-[10px] leading-4 text-ink2" title="未提供验证来源/证伪条件，按预测展示；不冒充可验证预测">预测</span>
                   )}
                   {s.rationale && (
                     <p className="mt-0.5 text-[11px] leading-5 text-ink2">
                       <span className="font-semibold text-brass">依据：</span><CleanText text={s.rationale} />
                     </p>
                   )}
-                  {s.resolutionSource && <p className="mt-0.5 text-[11px] leading-5 text-ink2"><span className="font-semibold text-ink2">裁决来源：</span>{s.resolutionSource}</p>}
+                  {s.resolutionSource && <p className="mt-0.5 text-[11px] leading-5 text-ink2"><span className="font-semibold text-ink2">验证来源：</span>{s.resolutionSource}</p>}
                   {s.falsification && <p className="mt-0.5 text-[11px] leading-5 text-ink2"><span className="font-semibold text-ink2">证伪条件：</span>{s.falsification}</p>}
                   <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-[11px] text-ink2">
-                    {/* 期限裁决规则：事件预测两态挂同款 title（口径见 DUE_RULE_NOTE） */}
+                    {/* 期限验证规则：事件预测两态挂同款 title（口径见 DUE_RULE_NOTE） */}
                     <span title={!expiredCalendar(s) ? DUE_RULE_NOTE : undefined}>
-                      {expiredCalendar(s) ? `事件预测 · 已确认日程 ${fmtDate(s.at)} 已到期（不裁决）` : s.sensitivity === 'date_insensitive' ? '事件预测 · 无固定日期 · 持续观察' : `事件预测 · 预计 ${fmtDate(s.at)} 发生`}
-                      {/* 读预测前该知道的一件事：同类历史（同标签+同期限的已裁决样本）。 */}
+                      {expiredCalendar(s) ? `事件预测 · 已确认日程 ${fmtDate(s.at)} 已到期（不验证）` : s.sensitivity === 'date_insensitive' ? '事件预测 · 无固定日期 · 持续观察' : `事件预测 · 预计 ${fmtDate(s.at)} 发生`}
+                      {/* 读预测前该知道的一件事：同类历史（同标签+同期限的已验证样本）。 */}
                       {(() => {
                         const h = historyByKey.get(`${(s.story.tags ?? []).slice(0, 2).sort().join('|')}|${s.sensitivity ?? ''}`)
                         return h && h.n >= 5 ? (
-                          <span className="ml-2 text-[11px] text-ink2" title="同专题标签 + 同期限的已裁决样本；仅作参照，不是本条胜率">
+                          <span className="ml-2 text-[11px] text-ink2" title="同专题标签 + 同期限的已验证样本；仅作参照，不是本条胜率">
                             · 同类 {h.hit}/{h.n}
                           </span>
                         ) : null

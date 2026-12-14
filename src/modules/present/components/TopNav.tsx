@@ -9,10 +9,10 @@ import NewsEntryLink from '@/modules/present/components/NewsEntryLink'
  *
  * 两套词表由 `MACRO_MODE` 单点切换（`src/modules/present/lib/productMode.ts`；回滚 = `VITE_PRODUCT_MODE=full`）：
  *
- * · **macro（默认）4 项**：专题 `/` · 今日 `/today` · 情景账本 `/forecast` + 文件末尾
+ * · **macro（默认）4 项**：专题 `/` · 今日 `/today` · 预测复盘 `/forecast` + 文件末尾
  * `/news` 整页跳转（快讯）。依据 ``
  * 与：删「我的」（`/watchlist` 软下线）与「市场」（`/markets` 软下线）。
- * · **full（回滚态）5 项**（冻结版）：今日 / 我的 / 分析账本（可选） / 市场 / 快讯；
+ * · **full（回滚态）5 项**（冻结版）：今日 / 我的 / 预测复盘（可选） / 市场 / 快讯；
  * 落地形态 = `FULL_LINKS` 4 项 `NavLink` + `/news` 整页跳转。
  *
  * 两态共同约束（历史，继续有效）：
@@ -32,19 +32,19 @@ const FULL_LINKS = [
   // 375px 首视口可达性契约由「专题」首位天然满足。
   { to: '/today', label: '今日', end: false },
   { to: '/watchlist', label: '我的', end: false },
-  { to: '/forecast', label: '预测账本', end: false },
+  { to: '/forecast', label: '预测记录', end: false },
   { to: '/markets', label: '市场', end: false },
 ]
 
 /**
  * 宏观形态（默认，``）：
- * 「专题 / 今日 / 情景账本」3 条 NavLink + 文件末尾 `/news` 整页跳转（快讯）= 4 项。
+ * 「专题 / 今日 / 预测复盘」3 条 NavLink + 文件末尾 `/news` 整页跳转（快讯）= 4 项。
  * 删「我的」（`/watchlist` 已软下线、`/` 是落点）与「市场」（`/markets` 同上）。
  * 词表仍是唯一真源：页面/内页/快讯页头的非首页入口沿用同一套词。 */
 const MACRO_LINKS = [
   { to: '/', label: '专题', end: true },
   { to: '/today', label: '今日', end: false },
-  { to: '/forecast', label: '情景账本', end: false },
+  { to: '/forecast', label: '预测复盘', end: false },
 ]
 
 const LINKS = MACRO_MODE ? MACRO_LINKS : FULL_LINKS

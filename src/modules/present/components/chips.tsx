@@ -5,7 +5,7 @@ import type { Source } from '@/types/news'
 import { cn } from '@/modules/present/lib/utils'
 import { EXCHANGE_OPTIONS, type Exchange } from '@/modules/present/lib/exchange'
 
-/** 信源 chip 的外链口径：**只认调用方传入的事件级 URL**
+/** 来源 chip 的外链口径：**只认调用方传入的事件级 URL**
  * （服务端 `event_sources.url` —— 该事件该源的真实文章外链）。
  *
  * ⚠ 两条红线，改这里前先读：
@@ -36,9 +36,9 @@ export function TagChip({ tag, onClick, active }: { tag: string; onClick?: () =>
   )
 }
 
-/** 供应商/数据注入伪信源判定：srv-data（EODHD/datapro/同花顺
- * 日历数据端点注入）在 sources 注册表里是「数据注入标记」而非媒体信源——note 写明
- * 「非新闻文章」——不进信源区（芯片/详情/列表一律不渲染；数据不动、仅展示层分流）。
+/** 供应商/数据注入伪来源判定：srv-data（EODHD/datapro/同花顺
+ * 日历数据端点注入）在 sources 注册表里是「数据注入标记」而非媒体来源——note 写明
+ * 「非新闻文章」——不进来源区（芯片/详情/列表一律不渲染；数据不动、仅展示层分流）。
  * 判定按注册表区分：id 前缀 'srv-data' 兜底 + note 含「非新闻文章」（前缀变化时防漏）。 */
 export function isDataInjectSource(s: { id?: string; note?: string; name?: string } | null | undefined): boolean {
   if (!s) return false
@@ -76,13 +76,13 @@ export function ExchangeChips({ value, onChange, className }: { value: Exchange 
   )
 }
 
-/** 信源戳（P12）：信源名 + 权威分级。
+/** 来源戳（P12）：来源名 + 权威分级。
  * `url` = **事件级**原文外链（`event_sources.url`）；给了且是 http(s) ⇒ 可点外链
  * （`target="_blank" rel="noopener noreferrer"`，照 `EventPage.ResolvedSourceChip`），
  * 没给/为空 ⇒ 纯文本 chip。**两态都带 `data-source-chip`**，DOM 契约不随数据面变化。 */
 export function SourceChip({ sourceId, url, linkable = true }: { sourceId: string; url?: string | null; linkable?: boolean }) {
   const s: Source | undefined = getSource(sourceId)
-  // 供应商/数据注入标记（srv-data）不是媒体信源——渲染层过滤，返回 null
+  // 供应商/数据注入标记（srv-data）不是媒体来源——渲染层过滤，返回 null
   if (!s || isDataInjectSource(s)) return null
   const meta = TIER_META[s.tier]
   const inner = (
@@ -129,7 +129,7 @@ export function CredibilityBadge({ score }: { score: number }) {
   const tier = score >= 70 ? 'high' : score >= 50 ? 'mid' : 'low'
   const dot = tier === 'high' ? 'bg-blue' : tier === 'mid' ? 'bg-brass' : 'bg-ink2'
   const label = tier === 'high' ? '高' : tier === 'mid' ? '中' : '偏低'
-  const text = `综合可信度：${label}（由信源分级评分平均得出）`
+  const text = `综合可信度：${label}（由来源分级评分平均得出）`
   return (
     <span role="img" aria-label={text} title={text} className="inline-flex items-center">
       <span className={cn('h-2 w-2 rounded-full', dot)} />

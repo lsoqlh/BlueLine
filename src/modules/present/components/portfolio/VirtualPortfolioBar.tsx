@@ -29,7 +29,7 @@ import { arrowOf, displayName, fmtDateMD, fmtMoney, fmtNum, fmtPct, fmtPrice, fm
  * 无嵌套交互元素）：行1 账户/净值/周环比/收盘、行2 vs 基准/命中/折叠钮——旧单行横滚实现
  * 在 390px 下条目被压扁折断（「A 主盘」竖排）、右簇截出屏外。分行按 390px 实测宽度分配
  * （行1 ≈315px、行2 ≈256px ≤ 可用 ~332px），375px 仍两行、更窄时条目整块换行。
- * - 端点失败/加载中整条不渲染（IndexTape 先例）；账本 init → 诚实等待态。 */
+ * - 端点失败/加载中整条不渲染（IndexTape 先例）；记录 init → 诚实等待态。 */
 
 /** 浮盈额 = slot.pnlAmount ?? 台账派生（open 仓 × 股数）；无源 → null（不显） */
 function slotPnlAmount(s: PfSlot, trades: PfTrade[], accountId: string): number | null {
@@ -155,13 +155,13 @@ function leftClusterText({ A, data, hit, closed, meta }: ClusterCtx) {
         // ① 口径： 候选集筛选由绝对概率 confidenceMin=0.65 → 当日相对分位 P72（词表新条目
         // selection.relative_rank「排名前」）。真源 = 总表 口径表 「-P72」
         // 池定义/入选规则以该行为准，本处不复制公式。设计意图 ≈ 前 (1−P) 放行率 → 文案不得再暗示绝对水平
-        // （「高置信」类词排除：相对排名只说明池内位次，不说明把握程度）。
+        // （「可信度较高」类词排除：相对排名只说明池内位次，不说明把握程度）。
         // ② 度量词：原句借用了「置信」——该词已被钉给事件预测的模型自报档位（词表条目 source.self_reported
         // 「改字后此词只指这一个来源」），而本处排的是涨跌预测的 probability；站内既有正确词 =「方向概率」
         // （类型契约早已分家：v2Api.ts 事件条目=自报档位 / 涨跌条目=方向概率 0-1），故改用「方向概率」。
         // ③ 被推翻的原句（`≥65%` 绝对阈值 + 跨轴借用的档位词）不复录于此，逐字原文见 git 历史（上一版 :158）。
         // 追加（复核）：本组件只渲染 A 账户（唯一调用点传 A；槽位/aria-label 亦全为 A）
-        // 原 `B ? B句 : A句` 的三元里 B =「账本存在 B 账户」（三市场恒真）→ B 分支是**死代码且恒错**：
+        // 原 `B ? B句 : A句` 的三元里 B =「记录存在 B 账户」（三市场恒真）→ B 分支是**死代码且恒错**：
         // A 主盘标签的 tooltip 一直挂的是 B 盘规则。已删三元恒用 A 句；**不**改成 acctSuffix(A.id)==='B'
         // 式判断（那只是把恒真错判换成恒假判断，仍留不可达分支）。
         // 口径可见载体（「口径词不得只存在于 title」）= VirtualPortfolioPanel 免责区「口径说明」折叠项。
@@ -242,7 +242,7 @@ function leftClusterText({ A, data, hit, closed, meta }: ClusterCtx) {
   })
   // 已平仓 <5 笔不显示百分比（样本稀不宣称）；≥5 才显示命中率
   // D-10：0 笔态与 title「已平仓笔数」语义统一（暂无已平仓 = 已平仓 0 笔）
-  // S13：「样本期」内部文档词 →「样本不足」（与全站空态/账本词一致）
+  // S13：「样本期」内部文档词 →「样本不足」（与全站空态/记录词一致）
   const hitLabel = closed <= 0
     ? '暂无已平仓'
     : closed < 5
@@ -269,7 +269,7 @@ export default function VirtualPortfolioBar({ market = 'hk' }: { market?: PfMark
 
   const A = data.accounts.find((a) => acctSuffix(a.id) === 'A')
   if (!A) {
-    // 账本 0 行（线上刚建 schema 未同步）：诚实等待态，不显示任何净值/槽（AC-6 精神）
+    // 记录 0 行（线上刚建 schema 未同步）：诚实等待态，不显示任何净值/槽（AC-6 精神）
     return (
       <section aria-label="AI 虚拟盘 · A 主盘" className="shrink-0 border-b border-rule bg-paper">
         <div className="flex items-center gap-2 px-3 py-1">

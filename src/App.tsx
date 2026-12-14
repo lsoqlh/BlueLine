@@ -113,7 +113,7 @@ const StockAlias = lazy(() => import('./modules/present/pages/StockTerminal').th
  * 覆盖：`/terminal/*`、`/v2/terminal/*`、`/v2/markets`、`/markets`、`/watchlist`、
  * `/portfolio/virtual`、`/stock/:id`。保留：`/`、`/today`、`/news`（独立入口
  * `dist/news.html`，不在本路由表内）、`/story/:id`、`/event/:id`、`/forecast`
- * （**可选分析层**：路由不变、仍可直接深链，但不再作为默认入口/卖点）、
+ * （**可选预测**：路由不变、仍可直接深链，但不再作为默认入口/卖点）、
  * `/about`、`/methodology`、`/macro`（深链）、`/map`（深链）。 */
 const macroOff = <Navigate replace to="/" />
 const pageOrOff = (page: ReactElement) => (MACRO_MODE ? macroOff : page)
@@ -231,7 +231,7 @@ export default function App() {
               {/* /AC-1 定稿路径 /feed；实施采用 /today（页面名=入口词，URL 即分享锚点
  仍在 /today 兑现），/feed 作兼容别名重定向不落 404 */}
               <Route path="/feed" element={<Navigate to="/today" replace />} />
-              {/* 可选分析层（原「分析账本」）：定位降级为可选模块，路由与页面均不删；
+              {/* 可选预测（原「预测复盘」）：定位降级为可选模块，路由与页面均不删；
  默认导航不把它当主入口。 */}
               <Route path="/forecast" element={<ForecastPage />} />
               <Route path="/markets" element={pageOrOff(<MarketsPage />)} />
@@ -244,7 +244,7 @@ export default function App() {
               <Route path="/privacy" element={<Legal />} />
               <Route path="/account/magic" element={<MagicLinkPage />} />
               {/* macro：/v2 是旧终端索引（四类个股 + 完整终端/市场入口），整页软下线到 `/`；
- /v2/forecasts 是「分析账本（可选）」——价格+事件混合账本，落到已去价格的 /forecast。
+ /v2/forecasts 是「预测复盘（可选）」——价格+事件混合记录，落到已去价格的 /forecast。
  路由不变，仅定位降级。 */}
               <Route path="/v2" element={MACRO_MODE ? macroOff : <V2Page />} />
               {/* AI 虚拟盘公开面板（游客可读 URL 即状态） */}

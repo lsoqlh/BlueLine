@@ -11,20 +11,20 @@
  * 页面**不得**直接写布局细节：一律用这些原语组合。 */
 import type { ReactNode } from 'react'
 
-/** 紧迫度刻度：1–5（真源 `server/prompts.mjs`「urgency 1-5」）。语义=紧迫度，**不是**涨跌方向。
+/** 重要程度刻度：1–5（真源 `server/prompts.mjs`「urgency 1-5」）。语义=重要程度，**不是**涨跌方向。
  * ⚠ 复核线索 3（归属错位）：一个事件可挂多个专题，而本行的栏目/标的/链接都取 `anchors[0]`。
- * 若刻度取"全部专题的最高值"而不标口径，就会出现**显示的是别的专题的紧迫度**（实测 144 条多 anchor 中 17 条、11.8%）。
+ * 若刻度取"全部专题的最高值"而不标口径，就会出现**显示的是别的专题的重要程度**（实测 144 条多 anchor 中 17 条、11.8%）。
  * ⇒ 保留 max（与服务端「快讯」章同口径：任一 anchor≥4），但**把口径写在标签里**，消除归属歧义。 */
-export function UrgencyTicks({ value, label = '紧迫度' }: { value: number; label?: string }) {
+export function UrgencyTicks({ value, label = '重要程度' }: { value: number; label?: string }) {
   const v = Math.min(5, Math.max(1, Number.isFinite(value) ? value : 3))
   return (
     <span
       data-unit="urgent"
       data-urgency-value={v}
       className="flex flex-col items-start gap-1"
-      title="全部关联专题最高 urgency（最高紧迫度，1–5）；非涨跌方向、非投资建议。"
+      title="全部关联专题最高 urgency（最高重要程度，1–5）；非涨跌方向、非投资建议。"
     >
-      {/* 重复同值刻度不再占据每条新闻的固定区域；只有高紧迫度保留视觉强调。 */}
+      {/* 重复同值刻度不再占据每条新闻的固定区域；只有高重要程度保留视觉强调。 */}
       {v >= 4 && (
         <span data-urgency-ticks className="flex gap-0.5" aria-hidden>
           {[1, 2, 3, 4, 5].map((i) => (
@@ -83,10 +83,10 @@ export function DensityStrip({ keys, counts, peak, labelOf }: { keys: string[]; 
   )
 }
 
-/** P10 空态：账本语气（设计规范）——「本账暂无流水」而不是「暂无数据」。 */
+/** P10 空态：记录语气（设计规范）——「本账暂无流水」而不是「暂无数据」。 */
 export function EmptyState({ tone, hint, action }: { tone: 'loading' | 'error' | 'empty'; hint?: ReactNode; action?: ReactNode }) {
   const text =
-    tone === 'loading' ? '正在读账本…' : tone === 'error' ? '账本暂时读不到——稍后重试。' : '本账暂无流水——已排队回填。'
+    tone === 'loading' ? '正在读记录…' : tone === 'error' ? '记录暂时读不到——稍后重试。' : '本账暂无流水——已排队回填。'
   return (
     <p data-empty={tone} className="py-8 text-center text-[14px] leading-[1.7] text-ink2">
       {text}

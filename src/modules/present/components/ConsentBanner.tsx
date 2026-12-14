@@ -34,7 +34,7 @@ export default function ConsentBanner() {
       <div className="mx-auto flex max-w-5xl flex-col gap-1.5 px-3 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <p className="min-w-0 text-[12px] leading-5 text-ink2">
           <span className="text-ink">不记录访问统计，除非你同意。</span>{' '}
-          <span className="hidden sm:inline">可选分析仅记录随机会话号/设备/语言/时区/来源站点，不含姓名、邮箱或精确位置；不投放广告、不售卖数据。详见 </span>
+          <span className="hidden sm:inline">可选统计只记录匿名会话（随机编号、设备类型、语言、时区、来源站点），不含姓名、邮箱或精确位置；不投放广告、不售卖数据。详见 </span>
           <a href="/privacy" className="text-ink underline">隐私政策</a>。
         </p>
         <div className="flex shrink-0 gap-2" data-consent-actions>

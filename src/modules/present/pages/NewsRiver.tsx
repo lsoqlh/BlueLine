@@ -11,7 +11,7 @@ import { tagLabel } from '@/data/mockData'
  * 本页示范三件事（后续页面照此）：
  * ① **只用原语组合**：不直接写列表单元的布局细节；
  * ② **口径在 DOM 里**（`data-block="chart-provenance"`）：数据来源/窗口/口径/免责齐备；
- * ③ **零外部图片**（合规：不热链媒体图）——thumb 位是紧迫度刻度，不是配图。
+ * ③ **零外部图片**（合规：不热链媒体图）——thumb 位是重要程度刻度，不是配图。
  * 数据源：`GET /api/feed?window=72h&limit=30`（实测 25KB）；**不引用 store、不拉 /api/state**（见 src/news-main.tsx）。 */
 
 type FeedEvent = { id: string; date: string; title: string; summary?: string; major?: boolean; sourceIds?: string[]; tags?: string[] }
@@ -237,7 +237,7 @@ export default function NewsRiver() {
               <>
                 <a className="inline-flex min-h-[44px] shrink-0 items-center border-r border-rule px-4 py-2 text-sm text-ink2 transition hover:bg-paper2 hover:text-ink" href="/">专题</a>
                 <a className="inline-flex min-h-[44px] shrink-0 items-center border-r border-rule px-4 py-2 text-sm text-ink2 transition hover:bg-paper2 hover:text-ink" href="/today">今日</a>
-                <a className="inline-flex min-h-[44px] shrink-0 items-center border-r border-rule px-4 py-2 text-sm text-ink2 transition hover:bg-paper2 hover:text-ink" href="/forecast">情景账本</a>
+                <a className="inline-flex min-h-[44px] shrink-0 items-center border-r border-rule px-4 py-2 text-sm text-ink2 transition hover:bg-paper2 hover:text-ink" href="/forecast">预测复盘</a>
                 <a className="inline-flex min-h-[44px] shrink-0 items-center border-r border-rule bg-ink px-4 py-2 text-sm font-semibold text-paper" aria-current="page" href="/news">快讯</a>
               </>
             ) : (
@@ -245,7 +245,7 @@ export default function NewsRiver() {
                 <a className="inline-flex min-h-[44px] shrink-0 items-center border-r border-rule px-4 py-2 text-sm text-ink2 transition hover:bg-paper2 hover:text-ink" href="/">专题</a>
                 <a className="inline-flex min-h-[44px] shrink-0 items-center border-r border-rule px-4 py-2 text-sm text-ink2 transition hover:bg-paper2 hover:text-ink" href="/today">今日</a>
                 <a className="inline-flex min-h-[44px] shrink-0 items-center border-r border-rule px-4 py-2 text-sm text-ink2 transition hover:bg-paper2 hover:text-ink" href="/watchlist">我的</a>
-                <a className="inline-flex min-h-[44px] shrink-0 items-center border-r border-rule px-4 py-2 text-sm text-ink2 transition hover:bg-paper2 hover:text-ink" href="/forecast">分析账本</a>
+                <a className="inline-flex min-h-[44px] shrink-0 items-center border-r border-rule px-4 py-2 text-sm text-ink2 transition hover:bg-paper2 hover:text-ink" href="/forecast">预测复盘</a>
                 <a className="inline-flex min-h-[44px] shrink-0 items-center border-r border-rule px-4 py-2 text-sm text-ink2 transition hover:bg-paper2 hover:text-ink" href="/markets">市场</a>
                 <a className="inline-flex min-h-[44px] shrink-0 items-center border-r border-rule bg-ink px-4 py-2 text-sm font-semibold text-paper" aria-current="page" href="/news">快讯</a>
               </>
@@ -361,7 +361,7 @@ export default function NewsRiver() {
           <ol className="divide-y divide-rule">
             {visibleItems.map((it) => {
               // 一个事件可挂多个专题（实测 572 条里 148 条有多 anchor）。
-              // 紧迫度取**全部 anchor 的最大值**：与服务端「快讯」章的判定口径一致（`server/index.mjs:1342`
+              // 重要程度取**全部 anchor 的最大值**：与服务端「快讯」章的判定口径一致（`server/index.mjs:1342`
               // 由任一 anchor≥4 决定）——复核批判第 5 条实测存在「显示紧迫 3/5 却挂快讯」的自相矛盾条。
               const anchors = it.anchors ?? []
               const a = anchors[0]
@@ -389,9 +389,9 @@ export default function NewsRiver() {
                     dek={it.event.summary}
                     byline={
                       <>
-                        {clock(it.event.date)} · 信源 {(it.event.sourceIds ?? []).length} · 关联 {anchors.length} 专题
+                        {clock(it.event.date)} · 来源 {(it.event.sourceIds ?? []).length} · 关联 {anchors.length} 专题
                         {/* 移动端（<640px）隐藏标的串：实测 390×844 行高会由 97px 涨到 178px，
- 首屏完整条目从 5 条掉到 3 条（复核边界第 3 条）。隐藏后仍保留时间/信源/关联三项。 */}
+ 首屏完整条目从 5 条掉到 3 条（复核边界第 3 条）。隐藏后仍保留时间/来源/关联三项。 */}
                         {/* macro：个股标的串不展示（个股已软下线；服务端也不应再下发） */}
                         {!MACRO_MODE && tickers.length ? <span className="hidden sm:inline">{` · ${tickers.join(' ')}`}</span> : null}
                       </>
@@ -426,8 +426,8 @@ export default function NewsRiver() {
         )}
 
         <footer data-block="chart-provenance" className="mt-6 border-t border-rule pt-2 font-mono text-[11px] leading-5 tabular-nums text-ink2">
-          数据来源：站内事件账本（<span data-block="source-note">/api/feed 窗口 {WINDOW}</span>）；口径：一条事件一条账目，信源数=入库信源计数；
-          紧迫度 = 全部关联专题最高 urgency（最高紧迫度，1–5），非涨跌方向、非投资建议。
+          数据来源：站内预测记录（<span data-block="source-note">/api/feed 窗口 {WINDOW}</span>）；口径：一条事件一条账目，来源数=入库来源计数；
+          重要程度 = 全部关联专题最高 urgency（最高重要程度，1–5），非涨跌方向、非投资建议。
           {MACRO_MODE
             ? '本页为静态薄壳，只收录公开事实与原始链接。'
             : '本页为静态薄壳，不含实时行情。'}

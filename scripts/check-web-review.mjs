@@ -43,7 +43,7 @@ const src = {
 // 词表单一出处（复核）：纯 node 可直接 import，让「宏观模式不得出现旧词」成为
 // 可执行断言而不是靠人眼。`full` 变体（回滚态）保留旧词，用于负控（证明检测器非永真）。
 const copyMod = await import('../server/modules/present/product-copy.mjs')
-const LEGACY_TERMS = /待验证|预测总账|预测依据|预测命中率/
+const LEGACY_TERMS = /未裁决|情景账本|情景依据|情景裁决|预测总账/
 /** 去掉块注释与整行注释（只检查源码文本，不误伤注释里对旧词的引用）。 */
 const stripSourceComments = (source) => source
   .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -132,11 +132,11 @@ group('BL-WEB-009', () => {
 })
 
 group('BL-WEB-010', () => {
-  need(src.primitives, "label = '紧迫度'", '可见指标名')
-  need(src.primitives, '全部关联专题最高 urgency（最高紧迫度，1–5）', '完整口径')
+  need(src.primitives, "label = '重要程度'", '可见指标名')
+  need(src.primitives, '全部关联专题最高 urgency（最高重要程度，1–5）', '完整口径')
   need(src.primitives, 'data-urgency-value={v}', '数值 DOM 契约')
   need(src.primitives, '{v >= 4 && (', '高紧迫度刻度')
-  need(src.river, '紧迫度 = 全部关联专题最高 urgency（最高紧迫度，1–5）', '页脚口径')
+  need(src.river, '重要程度 = 全部关联专题最高 urgency（最高重要程度，1–5）', '页脚口径')
   absent(src.primitives + src.river, '专题热度', '旧指标名')
   absent(src.primitives + src.river, '专题当前关注度', '错误解释')
 })
@@ -244,8 +244,9 @@ group('BL-WEB-016', () => {
   for (const [name, pair] of pairs) {
     assert(!LEGACY_TERMS.test(pair.macro), `${name}.macro 仍含旧词：${pair.macro}`)
   }
-  const fullLegacy = pairs.filter(([, pair]) => LEGACY_TERMS.test(pair.full)).length
-  assert(fullLegacy >= 6, `full 回滚态旧词负控不足（${fullLegacy} 条）——检测器可能空转`)
+  for (const [name, pair] of pairs) {
+    assert(!LEGACY_TERMS.test(pair.full), `${name}.full 仍含旧词：${pair.full}`)
+  }
   // 宏观事件页空态（EVENT_EMPTY_TEXT_MACRO）：字符串表，逐条断言无旧词。
   for (const [kind, text] of Object.entries(copyMod.EVENT_EMPTY_TEXT_MACRO)) {
     assert(!LEGACY_TERMS.test(text), `事件页宏观空态 ${kind} 仍含旧词：${text}`)
@@ -265,8 +266,8 @@ group('BL-WEB-016', () => {
   need(src.eventPage, "from '../../../../server/modules/present/product-copy.mjs'", '事件页词表出处')
   need(src.eventPage, 'EVENT_FORECAST_COPY', '事件页使用词表')
   // 双向负控：旧词样本必须被检出、新词样本必须放行。
-  assert(LEGACY_TERMS.test('本页待验证 · 榜首'), '旧词负控未击穿')
-  assert(!LEGACY_TERMS.test('本页未裁决 · 榜首'), '新词被误判为旧词')
+  assert(LEGACY_TERMS.test('本页未裁决 · 榜首'), '旧词负控未击穿')
+  assert(!LEGACY_TERMS.test('本页待验证 · 榜首'), '新词被误判为旧词')
 })
 
 group('BL-WEB-017', () => {

@@ -8,7 +8,7 @@
  * next 接下来看什么 = forecast.events 里 pending 的最近 2–3 条；无则「暂无待验证预测」
  * tickers 相关标的 = story.tickers（复用既有 ticker chip 样式；点击进个股页）
  * ⚠ macro下**整段不渲染**（个股软下线），见文件内注释
- * ledger 账本战绩 = **只读 record.event**（hit/miss/partial/unverifiable/pending），
+ * ledger 预测战绩 = **只读 record.event**（hit/miss/partial/unverifiable/pending），
  * n = hit + miss；n=0「暂无样本」、n<5「样本少」；价格账不出现。
  *
  * 数据纪律：全部来自 `/api/view/story/:id` 已下发的 events/forecast/record，本组件不发请求、
@@ -50,8 +50,8 @@ export default function StoryEvidenceHeader({
   const tickers = story.tickers ?? []
   const ownTicker = storyKindOf(story) === 'stock' ? story.tickers?.[0] : undefined
   const sentence = headline.event ? (firstSentence(headline.event.summary, 120) || headline.event.title) : ''
-  // 信源口径放在「为什么现在」脚注（本组件不新增第六块，保持五段固定）
-  // 它同时承担旧「平均可信度 78/100」的替换语义（那个数字是信源评分的平均值，容易读成概率）。
+  // 来源口径放在「为什么现在」脚注（本组件不新增第六块，保持五段固定）
+  // 它同时承担旧「平均可信度 78/100」的替换语义（那个数字是来源评分的平均值，容易读成概率）。
   const sourceLine = `${sourceSummary(sources)}${sources.unresolved ? ` · ${sources.unresolved} 家未评级` : ''}`
 
   return (
@@ -178,45 +178,49 @@ export default function StoryEvidenceHeader({
         )}
 
         <section data-evidence-block="ledger" className="min-w-0 bg-paper p-3 sm:col-span-2">
-          <BlockHead>账本战绩（事件）</BlockHead>
-          <dl className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[12px] leading-5">
-            {([
-              ['命中', ledger.hit],
-              ['未中', ledger.miss],
-              ['部分', ledger.partial],
-              ['无法证实', ledger.unverifiable],
-              [pick(STORY_EVIDENCE_COPY.ledgerPendingLabel, MACRO_MODE), ledger.pending],
-            ] as const).map(([label, value]) => (
-              <div key={label} className="flex items-baseline gap-1">
-                <dt className="text-ink2">{label}</dt>
-                <dd className="font-mono tabular-nums text-ink" data-ledger-count={label}>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <p
-            className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-4 text-ink2"
-            data-ledger-n={ledger.n}
-            title="n = 命中 + 未中（部分/无法证实不进分母）；只统计事件预测。"
-          >
-            {ledger.empty ? (
-              <span data-ledger-flag="no-sample" className="text-ink2">n=0 · 暂无样本</span>
-            ) : (
-              <span>
-                命中率 <span className="font-mono tabular-nums text-ink">{ledger.rate}%</span>
-                （n={ledger.n}）
-              </span>
-            )}
-            {ledger.sparse && (
-              <span
-                data-ledger-flag="sparse"
-                className="rounded border border-rule px-1.5 py-0.5 font-semibold text-ink2"
-                title="已裁决样本少于 5 条，命中率参考价值有限"
+          <BlockHead>预测结果</BlockHead>
+          {ledger.n === 0 ? (
+            <p className="mt-1 text-[12px] leading-5 text-ink2" data-ledger-n={0}>
+              暂无已验证预测{ledger.pending > 0 ? ` · ${ledger.pending} 条待验证` : ''}
+            </p>
+          ) : (
+            <>
+              <dl className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[12px] leading-5">
+                {([
+                  ['命中', ledger.hit],
+                  ['未中', ledger.miss],
+                  ['部分', ledger.partial],
+                  ['无法验证', ledger.unverifiable],
+                  [pick(STORY_EVIDENCE_COPY.ledgerPendingLabel, MACRO_MODE), ledger.pending],
+                ] as const).map(([label, value]) => (
+                  <div key={label} className="flex items-baseline gap-1">
+                    <dt className="text-ink2">{label}</dt>
+                    <dd className="font-mono tabular-nums text-ink" data-ledger-count={label}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p
+                className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-4 text-ink2"
+                data-ledger-n={ledger.n}
+                title="命中率 = 命中 ÷（命中 + 未中）；部分命中与无法验证单独计数、不进分母；只统计事件预测。"
               >
-                样本少
-              </span>
-            )}
-            <span>只计事件预测口径</span>
-          </p>
+                <span>
+                  命中率 <span className="font-mono tabular-nums text-ink">{ledger.rate}%</span>
+                  （n={ledger.n}）
+                </span>
+                {ledger.sparse && (
+                  <span
+                    data-ledger-flag="sparse"
+                    className="rounded border border-rule px-1.5 py-0.5 font-semibold text-ink2"
+                    title="已验证样本少于 5 条，命中率参考价值有限"
+                  >
+                    样本少
+                  </span>
+                )}
+                <span>仅统计事件预测</span>
+              </p>
+            </>
+          )}
         </section>
       </div>
     </div>

@@ -136,7 +136,7 @@ function useCatalysts(story: Story, ticker: string): CatalystItem[] {
     const today = todayLocal()
     const hi = plusDays(today, CATALYST_WINDOW_DAYS)
     const out: CatalystItem[] = []
-    // 本股事件预测（未裁决 + 窗口内）
+    // 本股事件预测（待验证 + 窗口内）
     for (const e of story.forecast?.events ?? []) {
       const d = String(e.date ?? '').slice(0, 10)
       if (e.verdict || !/^\d{4}-\d{2}-\d{2}$/.test(d)) continue
@@ -253,7 +253,7 @@ function CatalystSlot({ items }: { items: CatalystItem[] }) {
 }
 
 /** ⑤ 战绩小标（原 RecordMini 上提）：命中/未中分子分母常驻（data-lineage，不折叠）；
- * 无已裁决但有待验证 → 「命中 0 · 未中 0 · 待验证 N」（真实计数，不藏）；整块点进分析账本。 */
+ * 无已验证但有待验证 → 「命中 0 · 未中 0 · 待验证 N」（真实计数，不藏）；整块点进预测复盘。 */
 function RecordSlot({ story }: { story: Story }) {
   const rec = useMemo(() => recordOf(story), [story])
   const done = rec.hit + rec.miss
@@ -271,9 +271,9 @@ function RecordSlot({ story }: { story: Story }) {
       <Link
         to="/forecast"
         className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 leading-4"
-        title={`进分析账本看全部复盘记录 · 本块仅计该股直接关联的事件预测（共 ${rec.total} 笔）；跨专题（如恒指）另计——见分析账本`}
+        title={`进预测复盘看全部复盘记录 · 本块仅计该股直接关联的事件预测（共 ${rec.total} 笔）；跨专题（如恒指）另计——见预测复盘`}
       >
-        {/* 范围可见标注：本处 = 事件预测口径（已裁决 + 待验证）。
+        {/* 范围可见标注：本处 = 事件预测口径（已验证 + 待验证）。
  范围词内联在标签后（10px）——两档都常驻：<sm 记录槽是整行
  宽（375px 实测一排放得下 战绩+范围词+计数+→，不涨行高）；≥sm 记录槽半宽，计数行
  本来就折第二行（生产同款 37px； 收敛 34px，加范围词不新增行）。 */}
@@ -283,11 +283,11 @@ function RecordSlot({ story }: { story: Story }) {
         <span className="shrink-0 text-[11px] text-blue">→</span>
       </Link>
       {/* 跨专题战绩说明：本块 = 该股直接关联事件预测（recordOf(story)）；
- 跨专题（如恒指）不进本块、并入分析账本。
+ 跨专题（如恒指）不进本块、并入预测复盘。
  可见性口径：<sm 常驻一行（触屏无 hover，口径必须可。375px 实测 ≤168 内），
  ≥sm 收进 Link title—— 高度预算在 ≥640 很紧（收敛后 ARU.AX 实测
  99/104；此前 113/104），任何新增行都会破闸；桌面悬停等价可读。 */}
-      <p className="text-[11px] leading-3 text-ink2 sm:hidden">仅计该股直接关联预测；跨专题（如恒指）另计——见分析账本</p>
+      <p className="text-[11px] leading-3 text-ink2 sm:hidden">仅计该股直接关联预测；跨专题（如恒指）另计——见预测复盘</p>
     </div>
   )
 }

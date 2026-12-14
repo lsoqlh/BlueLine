@@ -19,7 +19,7 @@ import { arrowOf, displayName, fmtDateMD, fmtNum, fmtPct, fmtPrice, fmtSignedAmt
  * 当前持仓：A/B 汇总卡（账户右侧入口规则小字；B 达标率已删）+ 持仓贡献表（入场 MM/DD+价/现价/
  * 收益率/盈亏额，股票名链接个股页；占浮盈列已删）+ 净值含入场差价贡献的诚实说明行；
  * 历史交易 · 收益归因与记录：本周收益分解（已实现+未实现按股拆，后端 attribution 派生，缺失诚实空态）
- * + 已平仓交易（closed 簇，含裁决对照）+ 其余记录（N 条嵌套折叠）+ 买入价 vs 信号价（缺口统计，n=1 诚实态）；
+ * + 已平仓交易（closed 簇，含验证对照）+ 其余记录（N 条嵌套折叠）+ 买入价 vs 信号价（缺口统计，n=1 诚实态）；
  * 后续计划 · 操作队列：pendingOps 确定项（用户语言默认行 + [A]/[B] 徽标 + 账户分组）——
  * O-1 契约：pendingOps 只含买/卖计划，pendingCheck/expireB 在 observations（前端不渲染；
  * 原「B 盘观察中的信号」恒空折叠块已删， 收尾）。
@@ -45,7 +45,7 @@ const SKIP_LABELS: Record<string, string> = {
   'data-gap': '当日数据缺失，跳过不猜测',
   'floor-not-triggered': '连续 3 天未满足买入条件',
   'freshness-expired': '信号超 3 天',
-  'superseded-signal': '信号已作废', // -B：账本 waiting 行信号被裁决/撤单 → 定案 expired
+  'superseded-signal': '信号已作废', // -B：记录 waiting 行信号被验证/撤单 → 定案 expired
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -367,7 +367,7 @@ function PositionTable({ state, market }: { state: PortfolioState; market: strin
               <th className="py-1 pr-2 font-normal">名称</th>
               {/* D11：列内值 = baseline_date + 参考价 → 表头与数据对齐为
  「参考日」（原「预测日」与 baseline_date 语义错位） */}
-              <th className="py-1 pr-2 font-normal" title="信号生成于信号参考日（baseline_date）——列内为该日期与参考价（= 信号价，与裁决同源）">参考日</th>
+              <th className="py-1 pr-2 font-normal" title="信号生成于信号参考日（baseline_date）——列内为该日期与参考价（= 信号价，与验证同源）">参考日</th>
               <th className="py-1 pr-2 font-normal" title="入场日 + 当日成交价（复权口径）">入场</th>
               <th className="py-1 pr-2 font-normal" title="买入股数（整数股；港股已含每手乘数，A股按买入整手）">股数</th>
               <th className="py-1 pr-2 font-normal">现价</th>
@@ -445,9 +445,9 @@ function PositionTable({ state, market }: { state: PortfolioState; market: strin
 }
 
 function VerdictBadge({ v }: { v: PfTrade['signal']['verdict'] }) {
-  if (!v?.status) return <span className="text-[11px] text-ink2">待裁决</span>
+  if (!v?.status) return <span className="text-[11px] text-ink2">待验证</span>
   const label = v.status === 'hit' ? '命中' : v.status === 'partial' ? '部分' : '未中'
-  // .seal 三档（index.css 印章：hit brass / partial ink2 / miss ink）——裁决族只落在交易行
+  // .seal 三档（index.css 印章：hit brass / partial ink2 / miss ink）——验证族只落在交易行
   return <span className={cn('seal', v.status)}>{label}</span>
 }
 
@@ -511,7 +511,7 @@ function TradeRow({ t, market }: { t: PfTrade; market: string }) {
           </div>
         </div>
         <div>
-          <span className="text-[11px] text-ink2">裁决</span>
+          <span className="text-[11px] text-ink2">验证</span>
           <div className="flex items-center gap-1.5 text-[11px] leading-4 text-ink">
             <VerdictBadge v={sig.verdict} />
             {sig.verdict?.gradedAt && (
@@ -816,9 +816,9 @@ export default function VirtualPortfolioPanel() {
         </div>
       ) : data.status === 'init' || data.accounts.length === 0 ? (
         <>
-          {/* 新市场空账本诚实态（首月零笔属预期，不伪造曲线/净值） */}
+          {/* 新市场空记录诚实态（首月零笔属预期，不伪造曲线/净值） */}
           <p className="border border-rule bg-paper2/50 p-3 text-[12px] leading-5 text-ink2">
-            暂无交易 · 账本已起算（2026-09-04 起账 · 本币 {meta.ccy}）：首次记录生成后随数据同步上线，不显示伪造曲线/净值。
+            暂无交易 · 记录已起算（2026-09-04 起账 · 本币 {meta.ccy}）：首次记录生成后随数据同步上线，不显示伪造曲线/净值。
           </p>
           <Disclaimer gate={data.gate} />
         </>
@@ -826,7 +826,7 @@ export default function VirtualPortfolioPanel() {
         <>
           {mock && (
             <p className="border border-rule bg-paper2/50 px-2.5 py-1.5 text-[11px] text-ink2">
-              演示数据（URL 带 ?mock=full|sparse）：接口接入前的预览数据，非真实账本；去掉参数即读真实数据。
+              演示数据（URL 带 ?mock=full|sparse）：接口接入前的预览数据，非真实记录；去掉参数即读真实数据。
             </p>
           )}
 
@@ -886,7 +886,7 @@ export default function VirtualPortfolioPanel() {
                 })}
               </div>
               <div className="mt-2">
-                <h4 className="text-[11px] font-semibold text-ink" title="开放仓每仓：成本 = 股数×入场价；浮盈 = 股数×(现价−入场价)；现价 = 最近收盘（复权，与裁决同源）">
+                <h4 className="text-[11px] font-semibold text-ink" title="开放仓每仓：成本 = 股数×入场价；浮盈 = 股数×(现价−入场价)；现价 = 最近收盘（复权，与验证同源）">
                   持仓贡献
                 </h4>
                 <PositionTable state={data} market={meta.id} />
@@ -919,7 +919,7 @@ export default function VirtualPortfolioPanel() {
                 </p>
               </div>
 
-              {/* 已成交记录（closed 簇：信号/裁决/入场出场对照）；只渲染已成交——等待入场/open/
+              {/* 已成交记录（closed 簇：信号/验证/入场出场对照）；只渲染已成交——等待入场/open/
  expired/skipped 不占历史段（用户实报「历史交易出现等待入场行」
  修复：历史交易 = 已成交记录；open 在「当前持仓」，waiting/expired/skipped 属
  排队/核对信息，不留展示面） */}
@@ -928,7 +928,7 @@ export default function VirtualPortfolioPanel() {
                   className="text-[11px] font-semibold text-ink"
                   title="全程收益（入场→平仓，含上周浮亏）——每笔收益率 = 该笔入场到平仓的完整盈亏，与上方「本周收益分解」（周初→平仓/现价）口径不同"
                 >
-                  已成交交易（每笔可展开信号/裁决/入场出场对照）
+                  已成交交易（每笔可展开信号/验证/入场出场对照）
                 </h4>
                 {(() => {
                   const closed = data.trades.filter((t) => t.status === 'closed')

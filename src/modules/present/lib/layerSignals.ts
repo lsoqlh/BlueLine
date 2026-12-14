@@ -46,7 +46,7 @@ export interface LayerSignal {
 
 /**
  * 并购动机信号（ma-prediction-reassessment- 阶段 1）——**状态性信号**，
- * 不进 forecast_events 账本（状态≠事件，不可 hit/miss 裁决；旁路纪律同 company_factors）。
+ * 不进 forecast_events 记录（状态≠事件，不可 hit/miss 验证；旁路纪律同 company_factors）。
  * 零 LLM、零新数据源：现金跑道/财务健康（company_factors）+ 周期分位 +
  * entity_relations output 边（商品群候选池）纯代码聚合。
  * role：买家/标的判定（board=潜在收购方 / target=潜在并购标的——据此生成 label）。
@@ -161,8 +161,8 @@ export interface LayerSignalsPayload {
  * → 200 同形 + meta.checksum，502 → {review:null, meta:{status:'failed'}, error,
  * violations, contract}（violations.type ∈ pairing/role-name/external-company/
  * advice/prob-num/evidence-invalid/gap-status/boundary，AC-3 词形摘要）。
- * 旁路叙述面（阶段 1 纪律沿用）：不进 story 视图、不进 forecast_events 账本——
- * 状态性叙述不可裁决。text 为全文（\n\n 分段：title / 概览 / 依据链 / 缺口与边界 /
+ * 旁路叙述面（阶段 1 纪律沿用）：不进 story 视图、不进 forecast_events 记录——
+ * 状态性叙述不可验证。text 为全文（\n\n 分段：title / 概览 / 依据链 / 缺口与边界 /
  * 能力边界句——前端整体展示、保留段内换行），首段恒等于 title（可分离渲染）。 */
 export interface MotiveReviewApi {
   ticker?: string

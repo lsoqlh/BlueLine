@@ -41,7 +41,7 @@ export function stockStoryIdOf(ticker: string): string {
 
 /**
  * 读时并入：follows 的「关注专题」∪ watchlists 自选个股 → 统一的「我的关注」id 集合。
- * 个股收藏已迁入自选清单、不再进 follows，但「我的关注」「分析账本」仍要看到自选个股的
+ * 个股收藏已迁入自选清单、不再进 follows，但「我的关注」「预测复盘」仍要看到自选个股的
  * 预测（信息收集效率不倒退），故读时把自选 ticker 反查成个股专题 id 并入。
  * 只读不写：不写回 follows，也不碰 story 状态——绝不进 storySignature 回传循环。 */
 export function followedStoryIdsWithWatchlists(stories: Story[], follows: string[], watchlists: Watchlist[]): Set<string> {

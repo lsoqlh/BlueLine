@@ -7,7 +7,7 @@
  * ── 方向判定收口──────────────────────────
  * 病根（上一单实测发现、只报未改）：本文件曾**自成第三套方向判定**——`fmtPct` 按 `v >= 0` 加正号、
  * `arrowOf` 按原始值比大小、`pnlCls`/`pnlPhrase` 按**原始值**着色（仅 `v === 0` 给中性），
- * 与 `@/lib/direction` 已收口的三处（StoryPage/MarketsPage/账本 + IndexTape）判据层次不一致：
+ * 与 `@/lib/direction` 已收口的三处（StoryPage/MarketsPage/记录 + IndexTape）判据层次不一致：
  * 数字按展示精度四舍五入、方向按原始符号 ⇒ `+0.001` 渲染成 `+0.00%` **却仍着红**（自相矛盾读数）。
  *
  * 现行判据（唯一入口，与 direction.ts 同源同层次，禁任一端各自判方向）：
@@ -129,7 +129,7 @@ export function recoverAmountOf(t: {
   return Number.isFinite(sh) && Number.isFinite(xp) ? sh * xp : 0
 }
 
-/** 'YYYY-MM-DD'(或含 T 时间戳) → 'MM/DD'（bar 时点标「收盘 · 09/04」，裁决 gradedAt 等） */
+/** 'YYYY-MM-DD'(或含 T 时间戳) → 'MM/DD'（bar 时点标「收盘 · 09/04」，验证 gradedAt 等） */
 export function fmtDateMD(iso: string | null | undefined): string {
   if (!iso) return '--/--'
   return `${iso.slice(5, 7)}/${iso.slice(8, 10)}`
@@ -206,7 +206,7 @@ const REASON_WHITEN: [RegExp, string][] = [
   [/position-exists/gi, '已有持仓'],
   [/max-positions/gi, '持仓达到上限'],
   [/freshness-expired/gi, '信号超过 3 天'],
-  // -B：账本 waiting 行信号被裁决/撤单 → 定案 expired 的 reason
+  // -B：记录 waiting 行信号被验证/撤单 → 定案 expired 的 reason
   [/superseded-signal/gi, '信号已作废'],
   [/data-gap/gi, '当日数据缺失'],
   [/T\+5\b/gi, '持有第 5 个交易日'],

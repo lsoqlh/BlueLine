@@ -8,7 +8,7 @@ import { useQuoteWatchlist } from '@/modules/present/lib/useQuoteWatchlist'
 import { useSpot } from '@/modules/present/lib/quoteStore'
 
 /**
- * 账本右栏「现货价」：长江有色网（ccmn）现货报价，日更（每个工作日更新一次）。
+ * 记录右栏「现货价」：长江有色网（ccmn）现货报价，日更（每个工作日更新一次）。
  * 与 QuotesBoard 的实时行情不同——现货价按绝对涨跌（元/吨、元/千克），不是百分比；
  * 红涨绿跌（change>0 朱砂红 ▲ / <0 墨绿 ▼ / =0 中性）。
  * 收藏：★ 收藏的品种置顶（本地偏好，key 用现货 name）。

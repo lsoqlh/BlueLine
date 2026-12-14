@@ -48,7 +48,7 @@ export default function V2ForecastPage() {
   const active = FILTERS.find((f) => f.id === filter) ?? FILTERS[0]
 
   useEffect(() => {
-    document.title = '分析层（可选）· 预测账本 · Blue Line'
+    document.title = '预测（可选）· 预测记录 · Blue Line'
     return () => { document.title = 'Blue Line' }
   }, [])
 
@@ -110,7 +110,7 @@ export default function V2ForecastPage() {
       <header className="border-b border-rule px-4 py-3">
         <div className="flex flex-wrap items-center gap-3">
           <Link to="/terminal/hk" className="font-serif text-lg font-bold text-blue">Blue Line</Link>
-          <span className="text-[11px] text-ink2">分析层（可选）· 预测账本</span>
+          <span className="text-[11px] text-ink2">预测（可选）· 预测记录</span>
           <SearchButton />
           <Link to="/v2" className="text-[12px] text-blue hover:underline">终端 →</Link>
           <Link to="/v2/markets" className="text-[12px] text-blue hover:underline">市场 →</Link>
@@ -143,13 +143,13 @@ export default function V2ForecastPage() {
  细则不改变用户决策（三问①②皆否）；合规词「仅供参考·不构成投资建议」保留在可见层。 */}
         <div className="mb-4 border border-rule bg-paper2/30 px-3 py-2 text-[12px] leading-5 text-ink2">
           <p>
-            可选分析层，不是本站目的：历史判断的留痕与裁决记录（演示「可裁决」设计）· 不构成投资建议 · 完整口径见
+            对新闻事件的预测与事后验证 · 不构成投资建议 · 完整规则见
             <Link to="/methodology" className="text-blue hover:underline">方法论</Link>
           </p>
           <details>
             <summary className="cursor-pointer text-ink2">口径说明</summary>
             <p className="mt-1 text-ink2">
-              本页是可选分析层，不是本站目的：内容为历史判断的留痕与裁决记录，用于演示「可裁决」设计，不构成投资建议。部分命中与无法证实不计入命中率分母；事件依据发生变化时旧预测会被新预测替换：被替换的事件预测不进入命中率战绩（不裁决）；已确认日程不纳入命中率；公告原文级管理表态抽取以 A 股（东财正文级）为主，港股与澳股暂无原文级覆盖、由标题级来源兜底，其表态主要依赖事件流归纳；所有 AI 生成预测仅供参考，不构成投资建议。
+              本页记录对新闻事件的预测与事后验证，不构成投资建议。部分命中与无法验证不计入命中率分母；事件依据发生变化时旧预测会被新预测替换：被替换的事件预测不进入命中率战绩（不验证）；已确认日程不纳入命中率；公告原文级管理表态抽取以 A 股（东财正文级）为主，港股与澳股暂无原文级覆盖、由标题级来源兜底，其表态主要依赖事件流归纳；所有 AI 生成预测仅供参考，不构成投资建议。
             </p>
           </details>
         </div>

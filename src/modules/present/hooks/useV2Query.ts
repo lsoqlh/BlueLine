@@ -137,7 +137,7 @@ export function useV2Query<T>(
     // 本次加载的身份号：所有 setState 守卫都要求它仍是最新号（见 loadSeqRef 注释）。
     const seq = loadSeqRef.current
     const fresh = () => aliveRef.current && loadSeqRef.current === seq
-    // key 变更（如 v2 账本切页签 `v2-forecasts:${filter}`）时先与**新 key** 的缓存对齐：
+    // key 变更（如 v2 记录切页签 `v2-forecasts:${filter}`）时先与**新 key** 的缓存对齐：
     // 否则 data 仍是上一个 key 的载荷，页面会先渲染「新标签 + 旧数据」再跳变（跨筛选串数据）。
     // 命中缓存时与下方命中分支取值一致（无行为变化）；未命中则清空 → 走加载态。
     if (!force) {

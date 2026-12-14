@@ -407,7 +407,7 @@ function RationalePreview({ rationale }: { rationale?: string }) {
  CleanText 变废为宝（id 转「相关事件」锚点跳 /event/:id）；锚点在展开按钮内，
  点击锚点触发跳转（onClick 随之无效切换——导航后组件重置，无实际影响）。 */}
       <p className={cn('text-[11px] leading-4 text-ink2', !open && 'line-clamp-2')}>
-        <span className="font-semibold text-brass">推理：</span>
+        <span className="font-semibold text-brass">判断依据：</span>
         <CleanText text={rationale} />
         {open && truncated && <span className="text-ink2">{RATIONALE_TRUNCATED_MARK}</span>}
       </p>
@@ -430,7 +430,7 @@ export function PendingList({ story, selectedKey, onSelect }: {
   // 短版不得单独用于整页空态（那里用长版）。判据见 predictions-ui.forecastEmptyText。
   const eventEmpty = useMemo(() => forecastEmptyText(story), [story])
   return (
-    /* id="forecast"：首页 hero/分析账本/叙事组件带 #forecast 的 6 处
+    /* id="forecast"：首页 hero/预测复盘/叙事组件带 #forecast 的 6 处
  Link 锚点与 StoryPage 的 hash 滚动 handler 都找这个区块——个股页（含美股新形态）
  挂在这里后死锚复活；旧 ForecastCard 只在专题页渲染，两者不同时存在，无重复 id。
  scroll-mt-16 防 sticky 顶栏盖住。文案「事件线」三上下文通吃：
@@ -454,12 +454,12 @@ export function PendingList({ story, selectedKey, onSelect }: {
             const inner = (
               <>
                 {/* 观察期预测（date_insensitive）不显示预计日期——
- date 只是「最早可能发生日/窗口起点」参考，显示 MM/DD 会与分析账本
+ date 只是「最早可能发生日/窗口起点」参考，显示 MM/DD 会与预测复盘
  「无固定日期 · 持续观察」矛盾（1093.HK 实测：这里 09/28、总账说无固定日期）。
  真源 = forecast_events.date_sensitivity（服务端下发 dateSensitivity），
  两处同口径：无固定日期 → 都显示「持续观察」；有日期 → 都显示日期。 */}
                 {e.dateSensitivity === 'date_insensitive' ? (
-                  /* 期限裁决规则：徽标 title 统一走 dueBadgeTitle（两态同款口径） */
+                  /* 期限验证规则：徽标 title 统一走 dueBadgeTitle（两态同款口径） */
                   <span className="shrink-0 text-[11px] text-ink2" title={dueBadgeTitle({ at: e.date, sensitivity: 'date_insensitive' })}>持续观察</span>
                 ) : (
                   <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink2" title={dueBadgeTitle({ at: e.date, sensitivity: 'date_sensitive' })}>{fmtDateMD(e.date)}</span>
@@ -521,8 +521,8 @@ export function PendingList({ story, selectedKey, onSelect }: {
           })}
         </ul>
       )}
-      {/* 期限裁决规则脚注：仅事件预测行存在时出现——
- 触屏等价 = 常驻可见（不靠 hover）；口径与 dueBadgeTitle/账本子账同源。 */}
+      {/* 期限验证规则脚注：仅事件预测行存在时出现——
+ 触屏等价 = 常驻可见（不靠 hover）；口径与 dueBadgeTitle/记录子账同源。 */}
       {preds.length > 0 && (
         <p className="mt-1.5 border-t border-rule pt-1 text-[11px] leading-4 text-ink2">{DUE_RULE_NOTE}</p>
       )}

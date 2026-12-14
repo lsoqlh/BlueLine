@@ -86,7 +86,7 @@ export default function V2Page() {
           <SearchButton />
           <Link to="/v2/terminal/hk" className="ml-auto text-[12px] text-blue hover:underline">完整终端 →</Link>
           <Link to="/v2/markets" className="text-[12px] text-blue hover:underline">市场 →</Link>
-          <Link to="/v2/forecasts" className="text-[12px] text-blue hover:underline">预测账本 →</Link>
+          <Link to="/v2/forecasts" className="text-[12px] text-blue hover:underline">预测记录 →</Link>
           <div className="flex items-center gap-2">
             {CATEGORIES.map((c) => (
               <button

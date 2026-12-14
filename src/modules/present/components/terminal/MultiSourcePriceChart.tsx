@@ -1,7 +1,7 @@
 /**
  * 商品多源同图（data-pipeline，配合 /api/commodity/prices）。
  *
- * 三源三色折线（零新色值——全部来自既有账本纸墨体系）：
+ * 三源三色折线（零新色值——全部来自既有记录纸墨体系）：
  * spot = ink2 深墨C5647（中国现货日更——主序列）
  * pink = brass 黄铜金A5E1C（World Bank Pink Sheet 月频——国际基准）
  * futures = blue 钢印蓝E4A6E（国内期货主力连续——预留槽位）

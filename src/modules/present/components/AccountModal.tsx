@@ -414,7 +414,7 @@ export default function AccountModal({ onClose }: { onClose: () => void }) {
                     onChange={(e) => setPrefs((p) => ({ ...p, dueReminders: e.target.checked }))}
                     className="mt-0.5"
                   />
-                  <span>到期提醒<span className="block text-[11px] text-ink2">未来 7 天有预测到期时提醒我回来看裁决</span></span>
+                  <span>到期提醒<span className="block text-[11px] text-ink2">未来 7 天有预测到期时提醒我回来看验证</span></span>
                 </label>
                 <label className="flex items-start gap-2 text-[12px] text-ink">
                   <input
@@ -423,7 +423,7 @@ export default function AccountModal({ onClose }: { onClose: () => void }) {
                     onChange={(e) => setPrefs((p) => ({ ...p, weeklyDigest: e.target.checked }))}
                     className="mt-0.5"
                   />
-                  <span>每周回顾<span className="block text-[11px] text-ink2">每周一早上收到最近 7 天账本摘要</span></span>
+                  <span>每周回顾<span className="block text-[11px] text-ink2">每周一早上收到最近 7 天记录摘要</span></span>
                 </label>
                 <div className="flex flex-wrap items-center gap-2">
                   <button

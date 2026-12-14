@@ -12,9 +12,9 @@ import { cn } from '@/modules/present/lib/utils'
 import { correctionLineText, hasCorrection, isReversalNote } from '@/modules/present/lib/correction'
 import type { NewsEvent } from '@/types/news'
 
-/** 信源评分口径注·常驻行：分数 = 该源自身的权威分；内容被更正不改变源分。 */
-export const SOURCE_SCORE_NOTE = '信源可信度=该源本身；若内容已被更正见上'
-/** 信源分数 tooltip 口径：chip 上的数字含义 + 多源各自独立标注。 */
+/** 来源评分口径注·常驻行：分数 = 该源自身的权威分；内容被更正不改变源分。 */
+export const SOURCE_SCORE_NOTE = '来源可信度=该源本身；若内容已被更正见上'
+/** 来源分数 tooltip 口径：chip 上的数字含义 + 多源各自独立标注。 */
 export const SOURCE_SCORE_TOOLTIP = '各源独立权威分；同事件多源按各自来源标'
 /** 外链诚实标注：源链接失效（下线/改版/存档过期）是常态，title 统一声明。 */
 export const EXTERNAL_LINK_NOTE = '若无法打开=源可能已下线'

@@ -142,7 +142,7 @@ function FilterRationaleCard({ pred }: { pred: ForecastEvent }) {
         className="block w-full px-2.5 pb-1 pt-1.5 text-left"
       >
         <p className={cn('text-[11px] leading-4 text-ink2', !open && 'line-clamp-3')}>
-          <span className="font-semibold text-brass">推理：</span>
+          <span className="font-semibold text-brass">判断依据：</span>
           <CleanText text={pred.rationale} />
           {open && truncated && <span className="text-ink2">{RATIONALE_TRUNCATED_MARK}</span>}
         </p>

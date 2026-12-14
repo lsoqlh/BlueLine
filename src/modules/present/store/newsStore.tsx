@@ -108,7 +108,7 @@ function storyCoverImage(story: Story, incoming: NewsEvent[] = []): string | und
 // 追加进来按日期排序；override 已有的 id 以本地为准。这样展开后轮询既不会用旧快照吞掉
 // cron 新事件，也不会把删除/编辑过的事件用服务器旧版复活（deleteEvent/updateEvent 同步写 override）。
 const EVENT_OVERRIDES_LIMIT = 48
-// 高于当前全站 records/ledger 的 story 投影规模，正常账本不因容量丢详情；仍有全局硬上限。
+// 高于当前全站 records/ledger 的 story 投影规模，正常记录不因容量丢详情；仍有全局硬上限。
 const DETAIL_OVERRIDES_LIMIT = 1024
 // value = 本地事件覆盖的版本。只有对应版本保存成功后才摘除，容量淘汰绝不碰未保存项。
 const dirtyEventStoryIds = new Map<string, number>()
@@ -135,7 +135,7 @@ function applyEventOverrides(stories: Story[]): Story[] {
 // ── 专题两段按需补取─────────────────────────────────────
 // 与上方 eventsOverrides 同构的第二张覆盖表：`GET /api/state?detail=omit` 会剥掉两段
 // （analysis / record，见 access.mjs 的 stripStoryDetailForClient），页面需要时按需补回——
-// · 全站战绩 record：打开账本面（ForecastLedger 等）时一次 `GET /api/records`（逐 story map）；
+// · 全站战绩 record：打开记录面（ForecastLedger 等）时一次 `GET /api/records`（逐 story map）；
 // · 单个 story 的两段：进该 story 页/终端面板时 `GET /api/story/:id/detail`。
 // 贴回位置与 applyEventOverrides **同一处、且在算签名之前**（见 applyLocalOverrides）：
 // storySignature 已排除这两段，故补回**不可能触发回传**——服务端把同样的字节
@@ -146,7 +146,7 @@ function applyEventOverrides(stories: Story[]): Story[] {
 // （见 stateMayOmitDetail）。full 形态下两段本就随 state 下发 ⇒ 任何补取请求都是纯多余，
 // 这一闸就是「full 下零行为变化、零额外请求」这条判据的载体。
 // ② 字段缺席闸：storyNeedsDetail / storyNeedsRecord（纯函数，可机检）。
-// 光有 ② 不够：专题/商品 story 天然没有 analysis、没落账本的 story 天然没有 record——
+// 光有 ② 不够：专题/商品 story 天然没有 analysis、没落记录的 story 天然没有 record——
 // 「天然没有」与「被剥掉」同形不可分，只用 ② 会对 587 个 story 发请求
 // （也正是 /api/records 端点注释里实测否决的做法：逐 story 调 detail = 3~4 s 事件循环占用
 // + 3.4 MB 响应体）。
@@ -356,7 +356,7 @@ function makeStockTopic(ticker: string, info: (typeof MAJOR_STOCK_TOPICS)[string
 
 interface NewsContextValue {
   stories: Story[]
-  /** 全库账本聚合（meta.ledgerTotals）：商品实体无 story 视图，总账计数与账本对账用。 */
+  /** 全库记录聚合（meta.ledgerTotals）：商品实体无 story 视图，总账计数与记录对账用。 */
   ledgerTotals: { pending: number; hit: number; partial: number; miss: number; unverifiable: number } | null
   hydrated: boolean
   freshEventIds: Set<string>
@@ -389,7 +389,7 @@ interface NewsContextValue {
   /** 手动拉取服务器全量状态（管理员添加个股等服务器侧变更后立即同步到列表） */
   refreshState: (opts?: { evenIfDirty?: boolean }) => Promise<void>
   /** -b：服务端以 omit 形态下发时，按需补取全站战绩 record（一次 GET /api/records，
- * 账本面挂载时调）。full 形态下是 no-op（零请求）。同一会话只取一次。 */
+ * 记录面挂载时调）。full 形态下是 no-op（零请求）。同一会话只取一次。 */
   ensureStoryRecords: () => Promise<void>
   /** -b：服务端以 omit 形态下发时，按需补取该 story 的两段（GET /api/story/:id/detail，
  * 进 story 页/终端面板时调）。full 形态或两段齐全时是 no-op（零请求）。 */
@@ -490,7 +490,7 @@ export function NewsProvider({ children, scope }: { children: ReactNode; scope?:
   const persistedSigsRef = useRef(new Map<string, string>())
   // 上次持久化是否失败：失败时轮询不得用服务端旧态覆盖本地未保存的变更（防回滚），先重试保存。
   const persistFailedRef = useRef(false)
-  // 信源注册表也是增量发送（只增不删，签名= id 列表）。
+  // 来源注册表也是增量发送（只增不删，签名= id 列表）。
   const lastSourcesSigRef = useRef('')
 
   const pushLog = useCallback((line: string) => {
@@ -756,7 +756,7 @@ export function NewsProvider({ children, scope }: { children: ReactNode; scope?:
   }, [hydrated, isV2Page, requestStateSync])
 
   // ── -b：两段按需补取（取数编排；判据/贴回在 src/modules/present/lib/storyDetail.ts）────────────
-  // 两个口子都由消费面（账本组件 / story 页与终端面板）在挂载时调；两道闸都不满足即
+  // 两个口子都由消费面（记录组件 / story 页与终端面板）在挂载时调；两道闸都不满足即
   // **立刻返回、一个请求都不发**（详见 detailOverrides 上方注释）。
   // ⚠ 闸① 的形态标识来自 `/api/health`，而消费面可能在 health 返回**之前**就挂载了
   // （实测首屏就是这个顺序：先渲染后拿到 health）——所以"想要补取"这件事先记成**意图**
@@ -779,7 +779,7 @@ export function NewsProvider({ children, scope }: { children: ReactNode; scope?:
     if (!storiesRef.current.length) return // 还没水合：等 stories 到位再贴
     // 方向：从 stories 出发取 `records[s.id]`——**绝不遍历 records 的键**（records 有 4 个孤儿
     // story id、state 里没有对应 story，遍历会凭空多渲染幽灵专题），也**绝不读 payload.totals**
-    // （全账本口径：与投影求和口径不同、数值不等——实测 pending 1116 vs 1111 差 5；且页面每格
+    // （全记录口径：与投影求和口径不同、数值不等——实测 pending 1116 vs 1111 差 5；且页面每格
     // 要显示该 story 自己的战绩，用全站聚合填某一行是语义错误）。依据与实测
     // src/modules/present/lib/storyDetail.ts 的 detailOverridesFromRecords 注释。
     const map = detailOverridesFromRecords(payload, storiesRef.current)

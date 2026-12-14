@@ -12,8 +12,8 @@ export interface QuoteItem {
 }
 
 /**
- * 账本右栏「行情带」：垂直报价列表（名称 + 价格 + 涨跌%）。
- * 数据链路与 TickerTape 同源（共享 /api/quotes 缓存，60s 轮询），但形态是账本的
+ * 记录右栏「行情带」：垂直报价列表（名称 + 价格 + 涨跌%）。
+ * 数据链路与 TickerTape 同源（共享 /api/quotes 缓存，60s 轮询），但形态是记录的
  * 纵向报价栏而非横向跑马灯。红涨绿跌（text-up/text-down）。
  * 收藏：★ 收藏的品种置顶（本地偏好）；limit 默认折叠前 N，其余展开。
  *涨跌件判据同源（同 direction.ts 的展示值→方向一对纯函数）——

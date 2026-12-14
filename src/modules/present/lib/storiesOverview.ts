@@ -19,7 +19,7 @@ export interface OverviewLedgerSide {
 }
 
 export interface OverviewLedger {
-  /** 可证实样本 = hit + miss（与账本同分母）；0 ⇒ rate=null ⇒ 页面写「暂无样本」 */
+  /** 可证实样本 = hit + miss（与记录同分母）；0 ⇒ rate=null ⇒ 页面写「暂无样本」 */
   n: number
   hits: number
   misses: number

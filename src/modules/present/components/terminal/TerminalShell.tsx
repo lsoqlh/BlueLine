@@ -3,16 +3,16 @@ import TerminalHeader from '@/modules/present/components/terminal/TerminalHeader
 import SiteFooter from '@/modules/present/components/SiteFooter'
 
 /**
- * 四栏终端同款页面外壳（分析账本（可选） / 关于共用；批⑤）。
+ * 四栏终端同款页面外壳（预测复盘（可选） / 关于共用；批⑤）。
  * 壳从 PageShell 的居中 max-w 改为终端风格：纸色 / border-rule 边线 / 终端顶栏
  * （起为 TerminalHeader 单一实现，与 StockTerminal 同源——
- * logo + 分析账本/自选/关于 + AI 披露 + HeaderActions 账号/反馈/运维 + TopNav
+ * logo + 预测复盘/自选/关于 + AI 披露 + HeaderActions 账号/反馈/运维 + TopNav
  * 关注/市场/地图），主体 = 可选左 rail + 滚动主区。功能不做重排——旧 PageShell
  * 报头的全部入口原样保留（HeaderActions 是 verify-ui 管理员面依赖入口，
  * TopNav 是一级页入口，SiteFooter 是方法论文档/隐私政策入口 + 免责声明）。
  *
  * 定位 v3.0：本壳只是外壳，不新增入口；`/forecast` 等分析页面的
- * 标题文案由各页传参，降级为「可选分析层」后仍沿用本壳，不改布局。 */
+ * 标题文案由各页传参，降级为「可选预测」后仍沿用本壳，不改布局。 */
 export default function TerminalShell({
   title, sub, rail, scrollKey, children,
 }: {

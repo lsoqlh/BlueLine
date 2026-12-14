@@ -30,7 +30,7 @@ export default function RumorWatch({ events }: { events: NewsEvent[] }) {
                 </Link>
               </div>
               <p className="mt-0.5 text-[11px] leading-4 text-ink2">
-                {fmtDateMD(ev.date)} · {sources.length ? sources.join('/') : '无信源'} · 仅线索
+                {fmtDateMD(ev.date)} · {sources.length ? sources.join('/') : '无来源'} · 仅线索
               </p>
             </li>
           )

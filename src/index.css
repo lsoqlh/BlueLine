@@ -241,3 +241,18 @@
   font-size: 12px !important;
   line-height: 1.5 !important;
 }
+
+/* ── 可读性：正文与元信息字号上调一档（中文阅读更舒适；11px 仅留给刻度） ── */
+body {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.text-\[12px\] {
+  font-size: 13px !important;
+}
+.text-\[13px\] {
+  font-size: 14px !important;
+}
+.text-\[14px\] {
+  font-size: 15px !important;
+}

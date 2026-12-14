@@ -19,7 +19,7 @@
 import type { ForecastRecord, StockAnalysis, Story } from '../../../types/news'
 
 /** `GET /api/story/:id/detail` 的响应形状（顶层键 id/analysis/record）。
- * 服务端语义：某段不下发 = 该 story 本就没有那一段（个股才有 analysis；没落账本就没有
+ * 服务端语义：某段不下发 = 该 story 本就没有那一段（个股才有 analysis；没落记录就没有
  * record）——**键缺席不代表被剥掉**，但「补取」的判据只能落在键缺席上（见 storyNeedsDetail）。
  * `id` 只作回执标识，不参与贴回（story.id 是权威）。 */
 export interface StoryDetailPayload {
@@ -29,12 +29,12 @@ export interface StoryDetailPayload {
 }
 
 /** `GET /api/records` 的响应形状。**只消费 records 逐 story 映射**：
- * `totals`（全账本口径）与「逐 story 投影求和」**口径不同、数值必然不等**。
+ * `totals`（全记录口径）与「逐 story 投影求和」**口径不同、数值必然不等**。
  * **实测**（12:29Z，omit 实例实跑，三个口径同一时点）：
- * · ① 遍历 `records` 键（账本表里一切有行的 story_id）求和 → `pending` 会高于前端口径
+ * · ① 遍历 `records` 键（记录表里一切有行的 story_id）求和 → `pending` 会高于前端口径
  * · ② **从 `stories` 出发取 `records[s.id]` 求和** ← 前端口径
- * · ③ `records.totals` 自带；④ `meta.ledgerTotals` —— 两个全账本口径
- * ⇒ ② vs ③ 存在差额；差额来自「无 story 视图的账本键」（事件行仍在、页面无对应 story）。
+ * · ③ `records.totals` 自带；④ `meta.ledgerTotals` —— 两个全记录口径
+ * ⇒ ② vs ③ 存在差额；差额来自「无 story 视图的记录键」（事件行仍在、页面无对应 story）。
  * ⚠ **方法论红线**（本节两次踩过，务必看清）：**「对 `records` 的键求和 == `totals`」是恒真式**
  * （① 与 ③ 是同一个集合），**不能**拿它当证据去否定上述口径差异——要比重的是 **② vs ③**。
  * **本文件永不读它**：页面每一格要显示的是**该 story 自己的**战绩，`totals` 是**全站聚合**，
@@ -52,7 +52,7 @@ const hasOwn = (obj: object, key: string): boolean => Object.prototype.hasOwnPro
  * 逐键 presence 判断（`in`/hasOwnProperty，不看真值）：空对象也是「在」。
  * 任一段缺席即 true：
  * · analysis 只有个股 story 才有（专题/商品/指数天然没有，服务端行为正确）；
- * · record 只有落过账本（forecast_events）的 story 才有。
+ * · record 只有落过记录（forecast_events）的 story 才有。
  * ⇒ 判据本身**不能**单独用来决定发请求（「天然没有」与「被剥掉」同形不可分）：
  * newsStore 里另有一道服务端下发形态闸（`/api/health` 的 stateSize.defaultVariant ===
  * 'omit' 才可能被剥），两者同时成立才取数——`full` 形态下本函数的结果一律不使用，
@@ -64,7 +64,7 @@ export function storyNeedsDetail(story: Story): boolean {
 }
 
 /** 该 story 是否缺「全量战绩」record —— `/api/records` 补取的判据（与 storyNeedsDetail 分开：
- * 账本页要的是 record 这一段）。 */
+ * 记录页要的是 record 这一段）。 */
 export function storyNeedsRecord(story: Story): boolean {
   return !hasOwn(story, 'record')
 }
@@ -107,14 +107,14 @@ export function applyStoryDetailOverrides(
  * 遍历入参 `stories`，**绝不遍历 `records` 的键**）。依据（omit 实跑）：
  * ① **计数不等**：`records` 的键集与 `state.stories` 不同；
  * ② **`records` 里有"孤儿 story id"**（`records` 有、`state.stories` 里没有）：
- * 均为**无 story 视图的账本行**（未 tracked / 退市实体，账本行仍在）。**反过来遍历
- * `records` 的键去造行，就会凭空多渲染幽灵专题**；它们也正是「全账本口径 − 投影口径」
+ * 均为**无 story 视图的记录行**（未 tracked / 退市实体，记录行仍在）。**反过来遍历
+ * `records` 的键去造行，就会凭空多渲染幽灵专题**；它们也正是「全记录口径 − 投影口径」
  * pending 差额的来源。
  * ③ `state.stories` 里有 story 取不到 `records[s.id]`（undefined） —— 属**正常**
- * （它们没有账本行）。这类 story **保持"没有 record 键"**，**绝不伪造 0**
- * （伪造 0 会把"无账本行"显示成"0 笔战绩"——signals.record 函数族的 JSON 兜底才是正解）。
+ * （它们没有记录行）。这类 story **保持"没有 record 键"**，**绝不伪造 0**
+ * （伪造 0 会把"无记录行"显示成"0 笔战绩"——signals.record 函数族的 JSON 兜底才是正解）。
  *
- * **绝不读 `payload.totals`**：那是**全账本口径**（与「逐 story 投影求和」口径不同、数值不等），
+ * **绝不读 `payload.totals`**：那是**全记录口径**（与「逐 story 投影求和」口径不同、数值不等），
  * 且页面每格要显示的是**该 story 自己的**战绩，拿全站聚合填某一行是**语义错误**。 */
 export function detailOverridesFromRecords(
   payload: StoryRecordsPayload | null | undefined,

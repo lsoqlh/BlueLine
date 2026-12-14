@@ -16,7 +16,7 @@
  * - /api/story/forecast（同步端点）：事件预测生成。
  * - /api/story/analysis（同步端点）：基本面分析备忘录。
  * - /api/admin/add-stock（幂等）：仅核心市场 ticker（.SS/.SZ/.AX/.HK），
- * 非核心市场由服务端 400 code=TICKER_NOT_CORE_MARKET 裁决。
+ * 非核心市场由服务端 400 code=TICKER_NOT_CORE_MARKET 验证。
  *
  * 口径红线：
  * - 选中股守卫：动作运行中允许切股浏览，但状态/进度只写给发起时的
@@ -85,7 +85,7 @@ const TIMEOUT_TEXT = '请求超时（90s）：服务器仍在后台处理，可�
 
 /** 与服务端 index.mjs SITE_TICKER_RE 同口径。 */
 const SITE_TICKER_RE = /^[A-Z0-9.^=-]{1,16}(?:\.[A-Z]{1,4})?$/
-/** 核心市场第二关直接复用服务端 isCoreMarketTicker（与 /api/admin/add-stock 裁决同源，浏览器内无 env 覆盖）。 */
+/** 核心市场第二关直接复用服务端 isCoreMarketTicker（与 /api/admin/add-stock 验证同源，浏览器内无 env 覆盖）。 */
 
 /** 输入串 → 去重 ticker 列表（换行/逗号/空格/中文分隔符均可）。 */
 function parseTickerList(raw: string): string[] {

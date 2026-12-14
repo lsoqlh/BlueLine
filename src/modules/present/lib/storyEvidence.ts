@@ -1,10 +1,10 @@
 /**
  * 专题证据页（story/:id）的纯函数层。
  *
- * 目标：五段式证据头（发生了什么 / 为什么现在 / 接下来看什么 / 相关标的 / 账本战绩）
+ * 目标：五段式证据头（发生了什么 / 为什么现在 / 接下来看什么 / 相关标的 / 预测战绩）
  * **零 LLM、零新请求、零新数据**——一切都从 `/api/view/story/:id` 已下发的
  * `story.events` / `story.forecast` / `story.record` 现算。这里不造任何"看起来像统计"
- * 的读数：样本不足就说不样本不足，信源查不到就单独计数、不并进三档。
+ * 的读数：样本不足就说不样本不足，来源查不到就单独计数、不并进三档。
  *
  * 口径纪律（与页面其它块同源）：
  * · 日期一律走 `fmtDate`（YYYY-MM-DD 单点），月份键 = `fmtDate(date).slice(0,7)`
@@ -135,8 +135,8 @@ export function eventDensity(
 }
 
 /** 「接下来看什么」：预测里**尚无 verdict** 的条目，按预计日期升序取最近 N 条。
- * 不动 `forecast.graded`（那是已复盘归档），也不把已到期未裁决的行藏起来——
- * pending 的定义就是「还没有 verdict」，到期未裁决仍是待验证。 */
+ * 不动 `forecast.graded`（那是已复盘归档），也不把已到期待验证的行藏起来——
+ * pending 的定义就是「还没有 verdict」，到期待验证仍是待验证。 */
 export function pendingForecasts(forecast: StoryForecast | undefined | null, limit = 3): ForecastEvent[] {
   const pending = (forecast?.events ?? []).filter((e) => !e.verdict)
   return [...pending]
@@ -181,17 +181,17 @@ export function eventLedger(record: ForecastRecord | undefined | null): EventLed
 }
 
 export interface SourceTierCounts {
-  /** 去重后的信源家数（含未评级） */
+  /** 去重后的来源家数（含未评级） */
   total: number
   high: number
   mid: number
   low: number
-  /** 不在前端信源注册表里的 id（该源可能已下线/新源尚未 hydrate）——单独计数，不硬塞进三档 */
+  /** 不在前端来源注册表里的 id（该源可能已下线/新源尚未 hydrate）——单独计数，不硬塞进三档 */
   unresolved: number
 }
 
-/** 信源分层：高 ≥70 / 中 ≥50 / 低 <50（分档阈值来自需求，不来自 tier 名义）。
- * 与信源 chip 同口径地排除供应商/数据注入伪信源（srv-data 不是媒体信源）。 */
+/** 来源分层：高 ≥70 / 中 ≥50 / 低 <50（分档阈值来自需求，不来自 tier 名义）。
+ * 与来源 chip 同口径地排除供应商/数据注入伪来源（srv-data 不是媒体来源）。 */
 export function sourceTierCounts(events: NewsEvent[]): SourceTierCounts {
   const ids = new Set<string>()
   for (const ev of events) for (const id of ev.sourceIds ?? []) ids.add(id)
@@ -210,17 +210,17 @@ export function sourceTierCounts(events: NewsEvent[]): SourceTierCounts {
   return { total, high, mid, low, unresolved }
 }
 
-/** 信源分层读数（不含「信源」前缀）：`12 家（高 5 / 中 6 / 低 1）`；无信源 null。
- * 用于 dt 已是「信源」的元信息行，避免同屏出现「信源 信源 12 家」。 */
+/** 来源分层读数（不含「来源」前缀）：`12 家（高 5 / 中 6 / 低 1）`；无来源 null。
+ * 用于 dt 已是「来源」的元信息行，避免同屏出现「来源 来源 12 家」。 */
 export function sourceTierSummary(counts: SourceTierCounts): string | null {
   if (!counts.total) return null
   return `${counts.total} 家（高 ${counts.high} / 中 ${counts.mid} / 低 ${counts.low}）`
 }
 
-/** 一句话信源口径：`信源 12 家（高 5 / 中 6 / 低 1）`；无信源 `信源 —`。 */
+/** 一句话来源口径：`来源 12 家（高 5 / 中 6 / 低 1）`；无来源 `来源 —`。 */
 export function sourceSummary(counts: SourceTierCounts): string {
   const body = sourceTierSummary(counts)
-  return body ? `信源 ${body}` : '信源 —'
+  return body ? `来源 ${body}` : '来源 —'
 }
 
 /** 更新优先级文案（替换旧「紧急度 3/5」）：保留扫描间隔，标题写明它只决定后台刷新频率。 */

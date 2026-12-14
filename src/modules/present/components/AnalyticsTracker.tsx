@@ -14,7 +14,7 @@ import { getSessionId, sendAnalytics } from '@/modules/present/lib/analytics'
  * 用**全局委托**监听（document 捕获阶段），不改 StoryPage/TodayPage；同一会话同名
  * 事件只发一次（sessionStorage），服务端另有唯一索引挡重放。
  * 上报的 path = `location.pathname`（react-router 给的值本身不含 query/fragment），
- * story_id 由服务端从 pathname 推导 —— 账本里不会出现 URL 参数。 */
+ * story_id 由服务端从 pathname 推导 —— 记录里不会出现 URL 参数。 */
 type NorthStarEventName = 'story_open' | 'evidence_click' | 'verdict_view'
 
 const NORTH_STAR_SENT_PREFIX = 'blueline.northstar.sent.'

@@ -35,12 +35,12 @@ function eventSourceUrl(s: Source): string | null {
   return typeof s.url === 'string' && /^https?:\/\//i.test(s.url) ? s.url : null
 }
 
-/** 信源 chip：
+/** 来源 chip：
  * - 事件级外链：eventDetailFull 已下发每源事件级 url（event_sources.url，58.8% 存量有值）——
  * 有 url 渲染 <a target=_blank rel="noopener noreferrer">；无 url 纯文本 chip。
- * -：入口显性化下沉到信源区块（「原始链接：源名 ↗」一行 + 无 url
+ * -：入口显性化下沉到来源区块（「原始链接：源名 ↗」一行 + 无 url
  * 时的常驻诚实标注）——原实现两态都只写在 title。
- * - srv-data 供应商/数据注入标记（EODHD/datapro/同花顺）不是媒体信源——渲染层过滤。 */
+ * - srv-data 供应商/数据注入标记（EODHD/datapro/同花顺）不是媒体来源——渲染层过滤。 */
 function ResolvedSourceChip({ s }: { s: Source }) {
   if (isDataInjectSource(s)) return null
   const meta = TIER_META[s.tier]
@@ -95,7 +95,7 @@ function ForecastItem({ p, hero = false }: { p: PendingItem; hero?: boolean }) {
           <span className={cn('border px-1.5 py-0.5 text-[11px] font-semibold', CONF_COLOR[conf])}>{CONF_LABEL[conf]}</span>
           <span className="text-[11px] text-ink2">{p.story.title.length > 12 ? `${p.story.title.slice(0, 12)}…` : p.story.title}</span>
         </div>
-        {/* 期限裁决规则：事件预测到期文案挂同款 title */}
+        {/* 期限验证规则：事件预测到期文案挂同款 title */}
         <span
           className="shrink-0 pt-0.5 font-mono text-[11px] text-ink2"
           title={dueBadgeTitle({ at: p.at, sensitivity: p.sensitivity ?? 'date_sensitive' })}
@@ -113,7 +113,7 @@ function ForecastItem({ p, hero = false }: { p: PendingItem; hero?: boolean }) {
       )}
       {(p.resolutionSource || p.falsification) && (
         <div className={cn('mt-1 space-y-0.5 text-[11px] leading-5 text-ink2')}>
-          {p.resolutionSource && <p><span className="font-semibold text-ink2">裁决来源 </span>{p.resolutionSource}</p>}
+          {p.resolutionSource && <p><span className="font-semibold text-ink2">验证来源 </span>{p.resolutionSource}</p>}
           {p.falsification && <p><span className="font-semibold text-ink2">证伪条件 </span>{p.falsification}</p>}
         </div>
       )}
@@ -168,7 +168,7 @@ function ForecastSection({ detail }: { detail: EventDetail }) {
   const topics = useMemo(() => detail.stories.filter((s) => s.kind === 'topic'), [detail.stories])
   const pendingAll = useMemo(() => extractPending(topics), [topics])
   // .2 弃权外显：区块级空态按关联专题的整体状态给原因——全弃权/全输入不足/
-  // 全未评估各自成句；混合（部分已评估但无待验证）退到「均已到期裁决」句。裸「暂无预测」停用。
+  // 全未评估各自成句；混合（部分已评估但无待验证）退到「均已到期验证」句。裸「暂无预测」停用。
   const emptyText = useMemo(() => {
     const kinds = topics.map((s) => forecastEmptyKind({ forecast: s.forecast, forecastGatedAt: s.forecastGatedAt, kind: 'topic', eventTotal: s.eventTotal }))
     const kind = kinds.every((k) => k === 'gated') ? 'gated'
@@ -176,7 +176,7 @@ function ForecastSection({ detail }: { detail: EventDetail }) {
         : kinds.every((k) => k === 'not-evaluated') ? 'not-evaluated'
           : kinds.includes('no-event') ? 'no-event'
             : 'no-pending'
-    // macro：空态措辞统一为「情景/未裁决」（EVENT_EMPTY_TEXT_MACRO）
+    // macro：空态措辞统一为「预测/待验证」（EVENT_EMPTY_TEXT_MACRO）
     // full 回滚态逐字沿用 predictions-ui 的历史文案。
     return MACRO_MODE ? EVENT_EMPTY_TEXT_MACRO[kind] : FORECAST_EMPTY_TEXT[kind].long
   }, [topics])
@@ -198,7 +198,7 @@ function ForecastSection({ detail }: { detail: EventDetail }) {
           <Sparkles className="h-4 w-4" aria-hidden />
           关联预测
         </h2>
-        <span className="text-[11px] text-ink2">AI 根据专题时间线推测，仅供参考 · 到期后如实裁决</span>
+        <span className="text-[11px] text-ink2">AI 根据专题时间线推测，仅供参考 · 到期后如实验证</span>
       </div>
 
       {pendingAll.length === 0 ? (
@@ -428,7 +428,7 @@ export default function EventPage() {
   // 重大事件至少要有 1 个可解析原文外链；没有就降级为“单一来源”
   // 不把“无原文可核对”的条目继续标成重大。
   const hasExternal = detail.sources.some((s) => eventSourceUrl(s))
-  // srv-data 供应商/数据注入标记不进信源区（展示层过滤，数据不动）
+  // srv-data 供应商/数据注入标记不进来源区（展示层过滤，数据不动）
   const visibleSources = detail.sources.filter((s) => !isDataInjectSource(s))
   // 有事件级 url 的可见源（「原始链接」行数据源；空 → 常驻诚实标注）
   const linkSources = visibleSources.filter((s) => eventSourceUrl(s) != null)
@@ -543,7 +543,7 @@ export default function EventPage() {
         ) : null}
       </article>
 
-      {/* ② 信源 + 原文外链入口（服务端已解析；srv-data 供应商标记过滤后无可见源时整节不渲染）。
+      {/* ② 来源 + 原文外链入口（服务端已解析；srv-data 供应商标记过滤后无可见源时整节不渲染）。
 ：入口/欠账从 title 提到可见层——有 url → 常驻「原始链接」
  一行（每源一个 ↗ 链接，新窗口）；无 url → 常驻诚实标注「源未收录 URL（该事件暂无
  原文外链）」（触屏可达；原实现只在 chip title 里，移动端等于没有）。 */}
@@ -557,7 +557,7 @@ export default function EventPage() {
             </blockquote>
           )}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-bold tracking-wider text-ink2">信源</span>
+            <span className="text-[11px] font-bold tracking-wider text-ink2">来源</span>
             {visibleSources.map((s) => <ResolvedSourceChip key={s.id} s={s} />)}
           </div>
           {linkSources.length > 0 ? (
@@ -579,7 +579,7 @@ export default function EventPage() {
           ) : (
             <p className="mt-1.5 text-[11px] leading-4 text-ink2">源未收录 URL（该事件暂无原文外链）</p>
           )}
-          {/* 信源评分口径注：分数 = 该源自身的权威分 */}
+          {/* 来源评分口径注：分数 = 该源自身的权威分 */}
           <p className="mt-1.5 text-[11px] leading-4 text-ink2">{SOURCE_SCORE_NOTE}</p>
         </section>
       )}

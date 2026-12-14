@@ -121,10 +121,10 @@ export default function TodayPage() {
   // 无 URL 驱动状态需复位——取消数据派生，读中不回滚。
   return (
     <TerminalShell
-      title="今日事件与更新流"
+      title="今日更新"
       /* macro：首屏承诺只讲「事件 + 快讯」，不出现市场/行情/涨跌（红线）；
- 预测已降级为可选分析层，副题不再以判断为主语（定位调整）。 */
-      sub="今日事件与更新流：近 48 小时事件与快讯；预测仅为可选分析层，是历史判断的留痕与裁决记录，不构成投资建议"
+ 预测已降级为可选预测，副题不再以判断为主语（定位调整）。 */
+      sub="近 48 小时新闻、快讯与日程；预测与验证单独列出，不构成投资建议。"
       scrollKey="today"
     >
       <div className="mx-auto w-full max-w-4xl px-4 py-3 xl:max-w-6xl">
@@ -132,12 +132,12 @@ export default function TodayPage() {
         {reminders.length > 0 && (
           <div data-block="today-reminders" className="mb-3 flex flex-wrap items-center justify-between gap-2 border border-brass/40 bg-brass/5 px-2.5 py-1.5 text-[12px] text-ink">
             <span>未来 7 天有 <strong className="text-brass">{reminders.length}</strong> 条关注预测到期</span>
-            {/* macro：`/watchlist` 已软下线 ⇒ 到期裁决入口改分析账本（事件账本） */}
+            {/* macro：`/watchlist` 已软下线 ⇒ 到期验证入口改预测复盘（预测记录） */}
             <Link
               to={MACRO_MODE ? '/forecast' : '/watchlist'}
               className="text-blue underline decoration-rule underline-offset-2 hover:decoration-blue"
             >
-              到期回来看裁决 →
+              到期回来看验证 →
             </Link>
           </div>
         )}
@@ -187,7 +187,7 @@ export default function TodayPage() {
           <section aria-label="今日主预测" className="mb-4">
             <div className="border border-brass">
               <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 border-b border-brass/60 px-2.5 py-1.5">
-                <h2 className="whitespace-nowrap text-[11px] font-bold tracking-wider text-brass">分析层（可选）· 主条</h2>
+                <h2 className="whitespace-nowrap text-[11px] font-bold tracking-wider text-brass">预测（可选）· 重点</h2>
                 <span className="text-[11px] leading-4 text-ink2">{pick(TODAY_COPY.heroBadge, MACRO_MODE)}</span>
               </div>
               <PredictionCard p={hero} emphasized knownTickers={knownTickers} />
@@ -217,7 +217,7 @@ export default function TodayPage() {
         <section aria-label="全站预测" className="mb-4">
           {/* 组头不再让长句在窄屏挤压标题；小屏描述独占一行、标题不断行。 */}
           <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 border-b border-rule pb-1">
-            <h2 className="whitespace-nowrap text-[11px] font-bold tracking-wider text-ink2">分析层（可选）</h2>
+            <h2 className="whitespace-nowrap text-[11px] font-bold tracking-wider text-ink2">预测（可选）</h2>
             <span
               className="w-full text-[11px] leading-4 text-ink2 sm:w-auto sm:min-w-0"
               title={pick(TODAY_COPY.listHintTitle, MACRO_MODE)}
@@ -338,8 +338,8 @@ export default function TodayPage() {
           </p>
           <p className="mt-0.5 text-[11px] leading-4 text-ink2">
             {MACRO_MODE
-              ? '分析层（可选）：历史情景的留痕与裁决记录，用于演示「可裁决」设计，不构成投资建议'
-              : '分析层（可选）：历史判断的留痕与裁决记录，用于演示「可裁决」设计，不构成投资建议'}
+              ? '预测（可选）：历史判断与验证结果，不构成投资建议'
+              : '预测（可选）：历史判断与验证结果，不构成投资建议'}
           </p>
         </footer>
       </div>
@@ -444,7 +444,7 @@ function PredictionCard({ p, emphasized = false, rank = 0, knownTickers }: {
           className="mt-0.5 block w-full text-left"
         >
           <p className={cn('max-w-[68ch] text-[12px] leading-5 text-ink2', !openRationale && 'line-clamp-2')}>
-            <span className="font-semibold text-brass">推理：</span>
+            <span className="font-semibold text-brass">判断依据：</span>
             {stripSrvText(p.rationale)}
             {openRationale && truncated && <span className="text-ink2">{RATIONALE_TRUNCATED_MARK}</span>}
           </p>
@@ -464,7 +464,7 @@ function FeedRow({ row }: { row: FeedUpdateRow }) {
   // UTC+8/+10 每天凌晨错标一天；时间（getHours）本就是本地，二者不再时区打架。
   const localDay = feedLocalDay(ev.date)
   const dayTitle = `${localDay ? fmtDate(localDay) : ''}${tm ? ' ' + tm : ''}`
-  // srv-data（供应商数据注入标记）不在信源区渲染——未知源随 SourceChip 自身返回 null
+  // srv-data（供应商数据注入标记）不在来源区渲染——未知源随 SourceChip 自身返回 null
   const visibleSourceIds = ev.sourceIds.filter((id) => {
     const s = getSource(id)
     return Boolean(s) && !isDataInjectSource(s)
@@ -518,12 +518,12 @@ function FeedRow({ row }: { row: FeedUpdateRow }) {
           ) : (
             <p className="text-[11px] text-ink2">该动态暂无摘要</p>
           )}
-          {/* /：今日页信源 = /api/state 事件仅带 sourceIds（无事件级 url 契约，
+          {/* /：今日页来源 = /api/state 事件仅带 sourceIds（无事件级 url 契约，
  故不渲染外链——注册表 url 是源头级代表 URL，禁用）；srv-data 供应商标记
- （EODHD/datapro 日历数据）不是媒体信源，此处即过滤，全为标记时整行不渲染 */}
+ （EODHD/datapro 日历数据）不是媒体来源，此处即过滤，全为标记时整行不渲染 */}
           {visibleSourceIds.length > 0 && (
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold tracking-wider text-ink2">信源</span>
+              <span className="text-[11px] font-bold tracking-wider text-ink2">来源</span>
               {visibleSourceIds.map((id) => <SourceChip key={id} sourceId={id} />)}
             </div>
           )}
@@ -532,7 +532,7 @@ function FeedRow({ row }: { row: FeedUpdateRow }) {
             <Link
               to={`/event/${ev.id}`}
               className="inline-flex min-h-6 items-center text-[11px] text-blue hover:underline"
-              title={MACRO_MODE ? '打开事件详情页（完整信源/摘要/所属专题）' : '打开事件详情页（完整信源/摘要/相关标的）'}
+              title={MACRO_MODE ? '打开事件详情页（完整来源/摘要/所属专题）' : '打开事件详情页（完整来源/摘要/相关标的）'}
             >
               进事件详情页 →
             </Link>

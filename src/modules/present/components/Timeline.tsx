@@ -73,7 +73,7 @@ function Spine({ major, fresh }: { major: boolean; fresh: boolean }) {
   )
 }
 
-/** 事件级信源外链读取（的数据面）。
+/** 事件级来源外链读取（的数据面）。
  *
  * **实测事实（写死在说明里，改本函数前先复核）**：专题页的两条取数通路都**不下发** url——
  * · `GET /api/state` → `access.mjs buildEvent`：只给 `sourceIds[]`
@@ -94,9 +94,9 @@ function eventSourceHref(ev: NewsEvent, sourceId: string): string | null {
   return safeSourceUrl(list.find((s) => s?.id === sourceId)?.url)
 }
 
-/** 信源列表区：`原文标题(外链)` + **换行** `信源名`（多信源 `/` 连接）。
+/** 来源列表区：`原文标题(外链)` + **换行** `来源名`（多来源 `/` 连接）。
  *
- * 体例抄 Readhub 话题页的信源列表（原文标题 → 外链 + 独立一行的信源名），结构**复用**
+ * 体例抄 Readhub 话题页的来源列表（原文标题 → 外链 + 独立一行的来源名），结构**复用**
  * `EventPage.tsx:596` 的「原始链接」块（同 label 写法 / 同 `flex-wrap` / 同 ink2 11px 行高），
  * **不另造第二套样式**；无事件级 URL 时按 EventPage 同款诚实标注降级（标题留在原位、不可点），
  * `data-block="event-sources"` 两态都在 —— DOM 契约不随数据面变化。 */
@@ -129,8 +129,8 @@ function EventSourceList({ ev }: { ev: NewsEvent }) {
           <span data-unit="source-link" className="min-w-0 text-ink2">{ev.title}</span>
         )}
       </p>
-      {/* 的第二行：信源名，多信源 `/` 连接。此处**不加「信源」label**——紧随其下的 chips 行
- 已经有一个「信源」label，同卡两枚同样的 label 是噪音；本行按 Readhub 体例靠缩进归属上行。 */}
+      {/* 的第二行：来源名，多来源 `/` 连接。此处**不加「来源」label**——紧随其下的 chips 行
+ 已经有一个「来源」label，同卡两枚同样的 label 是噪音；本行按 Readhub 体例靠缩进归属上行。 */}
       <p data-unit="source-names" className="mt-0.5 text-[11px] leading-4 text-ink2">
         {sources.map((s) => s.name).join('/')}
       </p>
@@ -139,7 +139,7 @@ function EventSourceList({ ev }: { ev: NewsEvent }) {
   )
 }
 
-/** 信源区与标签区明确分隔：信源在上（可点击链接），标签在下；事件提及的股票在最下（进入个股页入口）。 */
+/** 来源区与标签区明确分隔：来源在上（可点击链接），标签在下；事件提及的股票在最下（进入个股页入口）。 */
 function SourcesAndTags({
   ev, activeTags, onTagClick, linkable = true, onTickerClick,
 }: {
@@ -149,8 +149,8 @@ function SourcesAndTags({
   linkable?: boolean
   onTickerClick?: (symbol: string) => void
 }) {
-  // 信源 label 守卫（例外 4）：srv-data 等供应商伪信源 SourceChip 返回
-  // null——只在有可见 chips 时才渲染「信源」label，否则 srv-data-only 事件会出现孤行 label。
+  // 来源 label 守卫（例外 4）：srv-data 等供应商伪来源 SourceChip 返回
+  // null——只在有可见 chips 时才渲染「来源」label，否则 srv-data-only 事件会出现孤行 label。
   const visibleSources = ev.sourceIds.filter((id) => {
     const s = getSource(id)
     return s != null && !isDataInjectSource(s)
@@ -159,7 +159,7 @@ function SourcesAndTags({
     <div className="mt-3 space-y-2 border-t border-rule/70 pt-2.5" onClick={(e) => e.stopPropagation()}>
       {visibleSources.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-bold tracking-wider text-ink2">信源</span>
+          <span className="text-[11px] font-bold tracking-wider text-ink2">来源</span>
           {visibleSources.map((id) => (
             <SourceChip key={id} sourceId={id} url={eventSourceHref(ev, id)} linkable={linkable} />
           ))}
@@ -191,9 +191,9 @@ function SourcesAndTags({
   )
 }
 
-/** 事件详情区：摘要 / 更正行 / 信源列表区 / 标签与股票。
- * 条目本体只承载「日期 + 标题」——本2 站实测没有一家把「摘要 + 信源 + 标签」同时塞进条目
- * （财新 deepview 给摘要不给信源、Readhub 给信源但信源在时间线之外），二选一后我们统一走详情区。 */
+/** 事件详情区：摘要 / 更正行 / 来源列表区 / 标签与股票。
+ * 条目本体只承载「日期 + 标题」——本2 站实测没有一家把「摘要 + 来源 + 标签」同时塞进条目
+ * （财新 deepview 给摘要不给来源、Readhub 给来源但来源在时间线之外），二选一后我们统一走详情区。 */
 function EventDetailBody({
   ev, activeTags, onTagClick, onTickerClick, density,
 }: {
@@ -223,7 +223,7 @@ function EventDetailBody({
 }
 
 /** 条目做瘦后的**唯一**条目形态：`日期 + 标题(链接)`；
- * 摘要、信源、标签、图、股票一律下沉到展开态（= 信源列表区所在处）。
+ * 摘要、来源、标签、图、股票一律下沉到展开态（= 来源列表区所在处）。
  *
  * 与旧实现的两点差别，都有实测依据：
  * ① 主事件（major）不再默认摊开成整卡——旧实现里 major 是常驻大卡（本页实测 310px/条，
@@ -317,7 +317,7 @@ function EventItem({
             'border px-1 py-px text-[11px]',
             eventConfidence(ev) === 'confirmed' ? 'border-up/50 text-up' : eventConfidence(ev) === 'reported' ? 'border-brass/50 text-brass' : 'border-rule text-ink2',
           )}
-          title="按信源层级推导：官方/通讯社=已确认；单一主流/国家媒体=报道中；仅 OSINT/传闻=未经证实（隔离到 Rumor Watch）"
+          title="按来源层级推导：官方/通讯社=已确认；单一主流/国家媒体=报道中；仅 OSINT/传闻=未经证实（隔离到 Rumor Watch）"
         >
           {CONFIDENCE_LABEL[eventConfidence(ev)]}
         </span>
@@ -968,7 +968,7 @@ export default function Timeline({
   const minorCount = filtered.filter((e) => !e.major).length
 
   // 可见性：把**当前排序档下的第一条**默认摊开。理由：专题页是证据落地页
-  // 全站 354 行只有「日期+标题」时， 信源列表区（原文标题/信源名）在 DOM 里一次都不出现
+  // 全站 354 行只有「日期+标题」时， 来源列表区（原文标题/来源名）在 DOM 里一次都不出现
   // ——证据被藏进点击里等于没有。默认摊开最新（或最早）一条，进页第一眼就能看到完整条目形态，
   // 其余条目仍保持瘦身；该条仍可手动收起，不构成强制展开。
   const defaultOpenId = filtered.length ? filtered[0].id : null
@@ -1205,7 +1205,7 @@ export default function Timeline({
                     </Link>
                   )}
                   {/*主事件与普通事件**同一个条目形态**（日期 + 标题），
- 差异只在强调（朱砂红圆点 / 加粗标题 / border-up），摘要与信源一律进展开态。 */}
+ 差异只在强调（朱砂红圆点 / 加粗标题 / border-up），摘要与来源一律进展开态。 */}
                   <EventItem
                     ev={ev}
                     {...cardProps}

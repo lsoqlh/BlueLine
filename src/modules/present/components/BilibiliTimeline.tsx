@@ -13,9 +13,9 @@ import { stripSrvText } from '@/modules/present/lib/cleanText'
 
 /**
  * B 站式时间线节点（子步 2）：竖线 + 圆点节点，
- * 每节点「日期 + 一句话标题」，点击就地展开详情（AI 摘要/信源/标签/图片）。
- * 已裁决事件节点带金/灰章标记（数据：forecast.graded[].date 与事件 date 匹配，
- * 日期粒度近似——预测按日裁决，同日期事件即裁决对象）。
+ * 每节点「日期 + 一句话标题」，点击就地展开详情（AI 摘要/来源/标签/图片）。
+ * 已验证事件节点带金/灰章标记（数据：forecast.graded[].date 与事件 date 匹配，
+ * 日期粒度近似——预测按日验证，同日期事件即验证对象）。
  * 今日竖线呼吸灯：最新事件早于今日时在时间线顶部亮「现在」位；恰为今日则圈最新节点。
  * 只用于个股页（kind='stock'）；专题页保留原 Timeline（卡片式，无回归面）。 */
 
@@ -53,7 +53,7 @@ function timeOf(iso: string): string | null {
 }
 
 /**
- * 已裁决章：forecast.graded 里 verdict 已定的条目，按本地日期索引（日期粒度近似）。
+ * 已验证章：forecast.graded 里 verdict 已定的条目，按本地日期索引（日期粒度近似）。
  * 防误盖门槛（「改而不砍」口径）：预测与事件无 id 关联，同日期多事件会全盖章；
  * 章只盖在「同日期 + 标题相似（titlesSimilar，站内 bigram Jaccard ≥0.5 / 精确数字同源）」
  * 的事件上——miss 预测的事件本来就没发生，自然盖不上，这是语义正确而非缺章。
@@ -71,9 +71,9 @@ function useGradedSeals(story: Story) {
   }, [story.forecast])
 }
 
-/** 小章（裁决）：符号 + 轻标签（定稿，与 .seal 同词法）——✓ 命中 /
+/** 小章（验证）：符号 + 轻标签（定稿，与 .seal 同词法）——✓ 命中 /
  * − 部分 / ✗ 未中；符号是主要语义，颜色降为辅助（hit 黄铜金 / partial 中间灰 / miss 深墨）。
- * 四态：? 无法证实——「无证据」不是「错」，比 miss 更弱一级
+ * 四态：? 无法验证——「无证据」不是「错」，比 miss 更弱一级
  * （ink2 字 + rule 淡边框，与 .seal.unverifiable 同词法）。
  * 视觉变体收敛：三档统一底座——透明底 + 实色 1px 边框（与 .seal 定稿同边框词法），
  * 去掉 partial/miss 的 bg-paper2 填充底与 /50-/60 混用边框；文字对比度全 ≥4.5
@@ -87,17 +87,17 @@ function SealMark({ status, note }: { status: 'hit' | 'partial' | 'miss' | 'unve
         ? 'border-ink text-ink'
         : 'border-rule text-ink2'
   const sym = status === 'hit' ? '✓' : status === 'partial' ? '−' : status === 'miss' ? '✗' : '?'
-  const label = status === 'hit' ? '命中' : status === 'partial' ? '部分' : status === 'miss' ? '未中' : '无法证实'
+  const label = status === 'hit' ? '命中' : status === 'partial' ? '部分' : status === 'miss' ? '未中' : '无法验证'
   return (
     <>
       <span
         className={cn('shrink-0 whitespace-nowrap rounded border px-1 py-px text-[11px] leading-4', cls)}
-        title={note ? `复盘：${stripSrvText(note)}` : '已到期裁决'}
+        title={note ? `复盘：${stripSrvText(note)}` : '已到期验证'}
       >
         <span className="text-[12px] font-bold leading-none">{sym}</span>
         <span className="ml-0.5">{label}</span>
       </span>
-      {/* 翻案历史：该裁决被服务端翻案重判（note 前缀「[翻案 …]」）——不新色 */}
+      {/* 翻案历史：该验证被服务端翻案重判（note 前缀「[翻案 …]」）——不新色 */}
       <ReversalTag note={note} />
     </>
   )
@@ -116,8 +116,8 @@ function NodeDetail({
   onTickerClick?: (symbol: string) => void
 }) {
   const [broken, setBroken] = useState(false)
-  // 信源 label 守卫（例外 4）：srv-data 等供应商伪信源 SourceChip 返回
-  // null——只在有可见 chips 时才渲染「信源」label，与 Timeline.SourcesAndTags 同口径。
+  // 来源 label 守卫（例外 4）：srv-data 等供应商伪来源 SourceChip 返回
+  // null——只在有可见 chips 时才渲染「来源」label，与 Timeline.SourcesAndTags 同口径。
   const visibleSources = ev.sourceIds.filter((id) => {
     const s = getSource(id)
     return s != null && !isDataInjectSource(s)
@@ -179,12 +179,12 @@ function NodeDetail({
       <CorrectionLine ev={ev} />
       {visibleSources.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-          <span className="text-[11px] font-bold tracking-wider text-ink2">信源</span>
+          <span className="text-[11px] font-bold tracking-wider text-ink2">来源</span>
           {visibleSources.map((id) => <SourceChip key={id} sourceId={id} />)}
         </div>
       )}
       {visibleSources.length > 0 && (
-        /* 信源评分口径注：分数是「源本身」的权威分，不因内容被更正而变化 */
+        /* 来源评分口径注：分数是「源本身」的权威分，不因内容被更正而变化 */
         <p className="mt-1 text-[11px] leading-4 text-ink2">{SOURCE_SCORE_NOTE}</p>
       )}
       {ev.tags.length > 0 && (
@@ -217,7 +217,7 @@ function NodeDetail({
         <Link
           to={`/event/${ev.id}?back=${encodeURIComponent(location.pathname + location.search)}`}
           className="text-[11px] text-blue hover:underline"
-          title="打开事件详情页（完整信源/摘要/相关标的）；返回按钮回到当前页面"
+          title="打开事件详情页（完整来源/摘要/相关标的）；返回按钮回到当前页面"
         >
           进事件详情页 →
         </Link>
@@ -231,7 +231,7 @@ function NodeDetail({
  * 第三档「预测优先」（W-A 二元置顶）：
  * 待验证预测的依据事件组置顶、组内仍时间倒序、其余时间倒序；无依据时降级为纯时间序
  * （下方一次性状态标注）。仅重排索引，零新请求、零行情值（storySignature 红线）。
- * 每个节点一行「日期 + 一句话标题」（+ 已裁决章），点击就地展开详情。
+ * 每个节点一行「日期 + 一句话标题」（+ 已验证章），点击就地展开详情。
  * 事件提及其他专题时标注来源（个股页派生时间线注入，与现有 Timeline 同口径）。 */
 export default function BilibiliTimeline({
   story, freshIds, activeTags, onTagClick, canDelete, onDeleteEvent, canEdit, onEditEvent, onTickerClick,
@@ -257,7 +257,7 @@ export default function BilibiliTimeline({
   const [openId, setOpenId] = useState<string | null>(null)
   const seals = useGradedSeals(story)
 
-  // 待验证事件预测（与 PredictionFilterBar 同口径：forecast.events 里未裁决的；
+  // 待验证事件预测（与 PredictionFilterBar 同口径：forecast.events 里待验证的；
   // graded 不进）。「预测优先」档只认它。
   const pendingPreds = useMemo(() => (story.forecast?.events ?? []).filter((e) => !e.verdict), [story.forecast])
 

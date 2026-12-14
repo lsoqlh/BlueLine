@@ -48,13 +48,13 @@ export default function About() {
           <ProseSection title="为什么可信">
             {MACRO_MODE ? (
               <ul className="list-disc space-y-1.5 pl-5">
-                <li>每条事件都标注来源与日期，可追溯到公开信源。</li>
+                <li>每条事件都标注来源与日期，可追溯到公开来源。</li>
                 <li>同一事件并列多个来源，不把单一报道包装成结论。</li>
                 <li>可追溯率与历史深度的当前缺口，在方法论文档里如实列出。</li>
               </ul>
             ) : (
               <ul className="list-disc space-y-1.5 pl-5">
-                <li>每条事件都标注来源与日期，可追溯到公开信源。</li>
+                <li>每条事件都标注来源与日期，可追溯到公开来源。</li>
                 <li>同一事件并列多个来源，不把单一报道包装成结论。</li>
                 <li>可追溯率与历史深度的当前缺口，在方法论文档里如实列出。</li>
               </ul>

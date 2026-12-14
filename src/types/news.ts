@@ -93,7 +93,7 @@ export interface EventContextSummary {
 /** GET /api/event/:id 完整响应 */
 export interface EventDetail {
   event: NewsEvent
-  /** 事件信源直接解析好（前端 sources registry 可能缺新源） */
+  /** 事件来源直接解析好（前端 sources registry 可能缺新源） */
   sources: Source[]
   stories: EventStorySummary[]
   /** 主专题前后文脉；无任何所属专题时为 null */
@@ -141,14 +141,14 @@ export interface ForecastEvent {
   title: string
   /** 推测依据 */
   rationale?: string
-  /** 裁决来源：到期拿什么判（官方文件/数据发布/法院/交易所公告等）。缺失=未提供。 */
+  /** 验证来源：到期拿什么判（官方文件/数据发布/法院/交易所公告等）。缺失=未提供。 */
   resolutionSource?: string
   /** 证伪条件：什么情况算这条预测错了。缺失=未提供。 */
   falsification?: string
   confidence?: 'high' | 'medium' | 'low'
   /** 预测类型：calendar=已宣布的日历事实（财报日期/政策生效日，命中率高但零信息量，不计入命中率）；result=结果预测 */
   predType?: 'calendar' | 'result'
-  /** 生成时分类：date_sensitive=过了日期性质/市场影响就变（硬日期裁决）；date_insensitive=关键是最终会不会发生（观察期裁决）。可选，向前兼容旧数据（缺失默认 date_sensitive）。 */
+  /** 生成时分类：date_sensitive=过了日期性质/市场影响就变（硬日期验证）；date_insensitive=关键是最终会不会发生（观察期验证）。可选，向前兼容旧数据（缺失默认 date_sensitive）。 */
   dateSensitivity?: 'date_sensitive' | 'date_insensitive'
   /** 日期精度（date 为精度窗口起点）：day=当天/week=该周 7 天内/month=该日历月内。可选，向前兼容旧数据（缺失默认 day）。 */
   datePrecision?: 'day' | 'week' | 'month'
@@ -165,7 +165,7 @@ export interface ForecastEvent {
   valueTotal?: number
   /** 复盘结论（日期过后由服务端 cron 对照实际动态评定）；缺失=待复盘。
  * partial=核心进展已发生但未完全达成预测的具体结果（单独计数，不进命中率分母）。
- * unverifiable=无法证实（窗口已过但查无任何正/负证据，note 记录已查源清单；
+ * unverifiable=无法验证（窗口已过但查无任何正/负证据，note 记录已查源清单；
  * 与 partial 一样不进命中率分母，只计入 total）。
  * miss 的 note 记录"实际发生了什么/无对应进展"。 */
   verdict?: {
@@ -175,7 +175,7 @@ export interface ForecastEvent {
   }
 }
 
-/** 服务端由 forecast_events 账本表组装（B 方案：entities/stories.forecast JSON
+/** 服务端由 forecast_events 记录表组装（B 方案：entities/stories.forecast JSON
  * 列退化为缓存、读侧不再信任）。组装形状与旧 JSON 契约一致，前端零改动。 */
 export interface StoryForecast {
   /** ISO 时间戳：本次预测生成时间 */
@@ -186,9 +186,9 @@ export interface StoryForecast {
   graded?: ForecastEvent[]
 }
 
-/** 全量战绩原始计数（命中/部分/未中/无法证实/待验证），命中率真源。rate 阈值由 signals.ts 统一裁决。
- * partial（核心进展已发生但未完全达成）与 unverifiable（无法证实，查无任何证据）
- * 单独计数、不进命中率分母（分母=hit+miss），但均计入 total（已裁决总数）。 */
+/** 全量战绩原始计数（命中/部分/未中/无法验证/待验证），命中率真源。rate 阈值由 signals.ts 统一验证。
+ * partial（核心进展已发生但未完全达成）与 unverifiable（无法验证，查无任何证据）
+ * 单独计数、不进命中率分母（分母=hit+miss），但均计入 total（已验证总数）。 */
 export interface ForecastRecord {
   event: { hit: number; partial: number; miss: number; unverifiable: number; pending: number }
   /** 事件预测按 date_sensitivity 拆账：date_sensitive/date_insensitive 各自原始计数。
@@ -198,7 +198,7 @@ export interface ForecastRecord {
     date_insensitive: { hit: number; partial: number; miss: number; unverifiable: number; pending: number }
   }
   /** 事件预测按 date_precision 拆账（价值模型）：day/week/month 各自原始计数，
- * 公共命中率拆分展示用。服务端只回原始数、不设率/门槛（前端 signals.ts 统一裁决）。 */
+ * 公共命中率拆分展示用。服务端只回原始数、不设率/门槛（前端 signals.ts 统一验证）。 */
   eventByPrecision?: {
     day: { hit: number; partial: number; miss: number; unverifiable: number; pending: number }
     week: { hit: number; partial: number; miss: number; unverifiable: number; pending: number }
@@ -281,7 +281,7 @@ export interface Story {
   /** 全量事件窗口（服务端 storyEventsFull 的第一/最后事件日；不是已加载 300 条窗口）。 */
   firstEventDate?: string
   lastEventDate?: string
-  /** 全量去重信源数（service storyEventsFull 的所有事件 sourceIds 并集）。 */
+  /** 全量去重来源数（service storyEventsFull 的所有事件 sourceIds 并集）。 */
   sourceTotal?: number
   title: string
   dek: string

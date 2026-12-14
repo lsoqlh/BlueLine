@@ -21,13 +21,13 @@ import {
  *
  * 形态依据：``
  * 「专题纵向总览」——一行一个专题 = 27 个月密度迷你图 + 本周事件数 + 最近重大事件 +
- * 账本战绩；`` A。
+ * 预测战绩；`` A。
  *
  * 三条不可退让的纪律：
  * ① **不依赖 `/api/state`**：本页（以及 App 的 `/` 分支）不挂 `NewsProvider`，
  * 只打 `/api/stories/overview`（实测 ~25KB raw / ~6KB gzip）。见 src/App.tsx 分支注释。
  * ② **不许编造**：一句判断 = 最近重大事件摘要首句，服务端连同来源 event id 一起下发；
- * 无摘要就显示「暂无摘要」。无已裁决预测就显示「暂无样本」，**零 0%**。
+ * 无摘要就显示「暂无摘要」。无已验证预测就显示「暂无样本」，**零 0%**。
  * ③ **只用既有 token**：paper/paper2/ink/ink2/rule/up/down/blue/brass；圆角 0；
  * 密度图 = 手写 SVG（零图表库）；移动端单列、可换行、可缩。 */
 
@@ -112,13 +112,13 @@ function monthKeyOf(from: string, i: number): string {
 /** 一行可读的事件账摘要（lead/紧凑行共用）。 */
 function ledgerSummary(story: OverviewStory): string {
   const { event } = story.ledger
-  if (MACRO_MODE) return `证据 ${story.recentCount90} 条 · 未裁决情景 ${event.pending} 条`
+  if (MACRO_MODE) return `近期 ${story.recentCount90} 条报道 · 待验证 ${event.pending} 条`
   const n = event.hit + event.miss
   if (n <= 0) {
-    return `证据 ${story.recentCount90} 条 · 待验证 ${event.pending} · 账本样本不足`
+    return `近期 ${story.recentCount90} 条报道 · 待验证 ${event.pending} · 样本不足`
   }
   if (n < 5) {
-    return `证据 ${story.recentCount90} 条 · 待验证 ${event.pending} · 样本 n=${n}（<5，不报率）`
+    return `近期 ${story.recentCount90} 条报道 · 待验证 ${event.pending} · 样本 n=${n}（<5，不报率）`
   }
   return `事件账 ${Math.round((event.hit / n) * 100)}%（${event.hit}/${n}）· n=${n}`
 }
@@ -142,7 +142,7 @@ function LeadPackage({ story, current }: { story: OverviewStory; current: Storie
       <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_270px] md:items-start">
         <div className="min-w-0">
           <p className="font-mono text-[11px] leading-4 tracking-wide text-brass">
-            {story.recentCount90 === 0 ? '停更专题' : '今天为什么值得看'} · {story.categoryLabel} · 本周 {story.weekCount} 条
+            {story.recentCount90 === 0 ? '近期无更新' : '今日重点'} · {story.categoryLabel} · 本周 {story.weekCount} 条
           </p>
           <h2 className="mt-1.5 font-serif text-[30px] font-bold leading-[1.25] tracking-[-0.01em] sm:text-[34px]">
             <Link
@@ -245,7 +245,7 @@ function LeadPackage({ story, current }: { story: OverviewStory; current: Storie
   )
 }
 
-/** 紧凑行（UI/UX）：一行标题 + 一行判断 + 右侧本周/最近/账本。
+/** 紧凑行（UI/UX）：一行标题 + 一行判断 + 右侧本周/最近/记录。
  *标题允许两行、摘要两行（桌面一行），标题链接用
  * `after:absolute after:inset-0` 把整张卡片变成点击区（主链接实测 23px → 整卡可点），
  * 同时弱化重复出现的通用「专题」标签，把空间让给分类/时间/状态。 */
@@ -301,9 +301,9 @@ function StoryRow({ story }: { story: OverviewStory }) {
         )}
       </div>
       <div className="flex flex-col items-end gap-0.5 font-mono text-[11px] leading-4 tabular-nums text-ink2">
-        <span data-week-block title="本周事件数">{story.weekCount} 本周</span>
+        <span data-week-block title="本周事件数">本周 {story.weekCount} 条</span>
         <span>{latest ? fmtDateMD(latest.event.date) : '—'}</span>
-        <span data-ledger-summary>{n >= 5 ? `${Math.round((event.hit / n) * 100)}% · n=${n}` : n > 0 ? `样本 n=${n}` : `证据 ${story.recentCount90}`}</span>
+        <span data-ledger-summary>{n >= 5 ? `${Math.round((event.hit / n) * 100)}% · n=${n}` : n > 0 ? `样本 n=${n}` : `近期 ${story.recentCount90} 条`}</span>
       </div>
     </article>
   )
@@ -420,7 +420,7 @@ export default function StoryIndexPage() {
             <TopNav />
           </div>
           <p className="mt-1 max-w-[72ch] text-[13px] leading-[1.7] text-ink2">
-            一个专题一行：27 个月事件密度、本周更新、最近一件大事与账本战绩（仅事件账）。先看「今天为什么值得看」，再下钻到证据页。
+            按专题读新闻：每个专题一条时间线，标出最近进展与待验证判断。
           </p>
           {headerMeta ? (
             <p
@@ -434,7 +434,7 @@ export default function StoryIndexPage() {
               共 {headerMeta.stories} 个专题
               {headerMeta.active < headerMeta.stories ? ` · 近 90 天有更新 ${headerMeta.active} 个` : ''}
               {headerMeta.displayed < headerMeta.stories ? ` · 当前显示 ${headerMeta.displayed} 个` : ''}
-              {headerMeta.generated ? ` · 数据截至 ${headerMeta.generated}` : ''}
+              {headerMeta.generated ? ` · 更新于 ${headerMeta.generated}` : ''}
             </p>
           ) : null}
         </div>
@@ -449,13 +449,13 @@ export default function StoryIndexPage() {
 
         {phase === 'loading' && !data ? (
           <p data-empty="loading" className="py-10 text-center text-[14px] leading-[1.7] text-ink2">
-            正在读账本…
+            正在读记录…
           </p>
         ) : null}
 
         {phase === 'error' && !data ? (
           <div data-empty="error" className="py-10 text-center text-[14px] leading-[1.7] text-ink2">
-            <p>账本暂时读不到——稍后重试。</p>
+            <p>记录暂时读不到——稍后重试。</p>
             <button
               type="button"
               onClick={reload}
@@ -551,8 +551,8 @@ export default function StoryIndexPage() {
         {first && data ? (
           <p className="mt-3 font-mono text-[11px] leading-4 text-ink2">
             {MACRO_MODE
-              ? '排序/分类只作用于本页已加载的专题；默认本周事件 ↓，近 90 天零事件的专题不进榜；情景均为未裁决，不发布战绩或胜率。'
-              : '排序/分类只作用于本页已加载的专题；默认本周事件 ↓，近 90 天零事件的专题不进榜，无已裁决预测的专题显式标「暂无样本」。'}
+              ? '排序/分类只作用于本页已加载的专题；默认本周事件 ↓，近 90 天零事件的专题不进榜；预测均为待验证，不发布战绩或胜率。'
+              : '排序/分类只作用于本页已加载的专题；默认本周事件 ↓，近 90 天零事件的专题不进榜，无已验证预测的专题显式标「暂无样本」。'}
           </p>
         ) : null}
 
@@ -564,12 +564,12 @@ export default function StoryIndexPage() {
           {MACRO_MODE ? (
             <p>
               <strong className="font-semibold text-ink">本周口径</strong>：ISO 周（周一 00:00 UTC 起）至数据生成时刻；未来日期事件（日历预告）不计入。
-              <strong className="ml-2 font-semibold text-ink">情景口径</strong>：只列当前未裁决事件情景的数量，不发布战绩或胜率，不含任何价格面口径。
+              <strong className="ml-2 font-semibold text-ink">预测口径</strong>：只列当前待验证事件预测的数量，不发布战绩或胜率，不含任何价格面口径。
             </p>
           ) : (
             <p>
               <strong className="font-semibold text-ink">本周口径</strong>：ISO 周（周一 00:00 UTC 起）至数据生成时刻；未来日期事件（日历预告）不计入。
-              <strong className="ml-2 font-semibold text-ink">账本口径</strong>：仅事件账——命中率 = 命中 ÷（命中 + 未中），部分 / 无法证实 / 待裁决不进分母；
+              <strong className="ml-2 font-semibold text-ink">记录口径</strong>：仅事件账——命中率 = 命中 ÷（命中 + 未中），部分 / 无法验证 / 待验证不进分母；
               n&lt;5 标「样本少」，n=0 显式写「暂无样本」（不显示 0%）。
             </p>
           )}

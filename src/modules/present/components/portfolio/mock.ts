@@ -86,7 +86,7 @@ export const MOCK_FULL: PortfolioState = {
       signal: { id: 'sig-0857-up', direction: 'up', baselinePrice: 6.85, baselineDate: '2026-10-02', generatedAt: '2026-10-01T12:00:00Z', horizonDays: 7, verdict: null },
       entry: { barDate: '2026-10-05', field: 'open', price: 6.9, budget: 20000, shares: 2898 },
       exit: null, B: null, pnl: null, gap: 0.72, skipReason: null },
-    // A 已平仓（含裁决 JOIN；closedCount=3 未到 5 → bar 胜率小标不出现 %）
+    // A 已平仓（含验证 JOIN；closedCount=3 未到 5 → bar 胜率小标不出现 %）
     { tradeId: 'a-0883', accountId: 'A', status: 'closed', ticker: '0883.HK', name: '中海油',
       signal: { id: 'sig-0883-up', direction: 'up', baselinePrice: 10.0, baselineDate: '2026-09-07', generatedAt: '2026-09-06T05:00:00Z', horizonDays: 5,
         verdict: { status: 'hit', gradedAt: '2026-09-22T06:00:00Z', actualPct: 3.2 } },

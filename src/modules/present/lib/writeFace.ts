@@ -7,7 +7,7 @@
 // 不认识 ⇒ 按「关闭」处理，方向永远是安全的一侧）。服务器 env 一键开关/回退，
 // 前端不需要重建。
 // 2. 增量 flush：把 newsStore.persistNow 已经算好的「签名变化的 story / 删除集合 /
-// 新增信源」映射到 –。任何失败（能力关闭、503/401/404/405、网络错、无法无损
+// 新增来源」映射到 –。任何失败（能力关闭、503/401/404/405、网络错、无法无损
 // 表达的边角变更）都返回 `{mode:'legacy'}`，由调用方用**与改造前逐字相同的**
 // `POST /api/state`（mode:merge）补发一次——旧路径保留整个兼容期。
 //
@@ -18,7 +18,7 @@
 // mergeDuplicateStories（keep/drop 配对）→ POST /api/v2/stories/:id/merge（单事务）
 // removeStoryIds → DELETE /api/v2/stories/:id（事件行保留）
 // removeEventIds[storyId] → DELETE /api/v2/stories/:id/events/:eventId（只解链）
-// 新增 live 信源（id 差集） → POST /api/v2/sources（只增不删）
+// 新增 live 来源（id 差集） → POST /api/v2/sources（只增不删）
 //
 // 三条硬约束（与 newsStore 的既有语义对齐，不改变行为）：
 // · **不新增** `fetch('/api/state')` 调用点：本文件只碰 /api/v2/*，旧 POST
@@ -62,11 +62,11 @@ export interface WriteFaceFlushInput {
   changed: WriteFaceChangedStory[]
   removeStoryIds: string[]
   removeEventIds: Record<string, string[]>
-  /** 本次是否要发送信源注册表（与改造前同一判据：live 信源 id 集合变化）。 */
+  /** 本次是否要发送来源注册表（与改造前同一判据：live 来源 id 集合变化）。 */
   sendSources: boolean
-  /** 当前 live 信源快照（与改造前 `snapshotSources` 同源）。 */
+  /** 当前 live 来源快照（与改造前 `snapshotSources` 同源）。 */
   sources: Source[]
-  /** 上次成功持久化时的信源 id 签名（',' 连接； 只发差集新增）。 */
+  /** 上次成功持久化时的来源 id 签名（',' 连接； 只发差集新增）。 */
   prevSourcesSig: string
   merges: WriteFaceMergeHint[]
 }
@@ -323,7 +323,7 @@ function mergeStoryPayload(story: Story): Record<string, unknown> {
   return out
 }
 
-/** 信源载荷（只带契约字段；id 由服务端按 `^live:[a-z0-9][a-z0-9-]{0,39}$` 再校验）。 */
+/** 来源载荷（只带契约字段；id 由服务端按 `^live:[a-z0-9][a-z0-9-]{0,39}$` 再校验）。 */
 function sourcePayload(src: Source): Record<string, unknown> {
   const out: Record<string, unknown> = { id: src.id, name: src.name }
   if (typeof src.tier === 'string' && src.tier) out.tier = src.tier
@@ -432,7 +432,7 @@ function buildPlan(input: WriteFaceFlushInput): { requests: PlannedRequest[]; sk
     }
   }
 
-  // 5) 新增信源（只发 id 差集，只增不覆盖）。
+  // 5) 新增来源（只发 id 差集，只增不覆盖）。
   if (input.sendSources) {
     const known = new Set(input.prevSourcesSig.split(',').filter(Boolean))
     const fresh = input.sources.filter((s) => s.id.startsWith('live:') && !known.has(s.id))
@@ -465,7 +465,7 @@ function reasonOf(err: unknown): string {
 /**
  * 执行一次新写面 flush。
  *
- * 返回 `{mode:'ok'}` 时调用方应按「旧 POST 成功」同款更新签名/删除集合/信源签名；
+ * 返回 `{mode:'ok'}` 时调用方应按「旧 POST 成功」同款更新签名/删除集合/来源签名；
  * 返回 `{mode:'legacy'}` 时调用方**必须**用改造前那条 `POST /api/state` 原样补发
  * （能力关闭是常态路径，不是错误——默认部署下每次都会走这里）。
  * 本函数不抛异常（内部全部收敛为 legacy 结果），调用方不需要 try/catch。 */

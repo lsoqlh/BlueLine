@@ -12,7 +12,7 @@ export const TIER_META: Record<
   { label: string; color: string; dot: string; description: string }
 > = {
   official: {
-    label: '官方信源',
+    label: '官方来源',
     color: 'text-down border-down/40',
     dot: 'bg-down',
     description: '政府、国际组织或事件直接当事方',
@@ -338,7 +338,7 @@ export function eventCredibility(ev: NewsEvent): number {
 
 // ─── Topic tags ─────────────────────────────────────────────────────────────
 
-// 标签配色（账本纸墨体系：深色文字 + 同色描边；去同色低透明底——text-X + bg-X/NN 禁用组合
+// 标签配色（记录纸墨体系：深色文字 + 同色描边；去同色低透明底——text-X + bg-X/NN 禁用组合
 // 对比度随容器漂移，见 样式规范，；不再用深色主题的 text-*-300 浅字）
 export const TAG_COLORS: Record<string, string> = {
   security: 'text-up border-up/40',

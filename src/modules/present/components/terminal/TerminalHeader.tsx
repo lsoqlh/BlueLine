@@ -6,14 +6,14 @@ import HeaderActions from '@/modules/present/components/HeaderActions'
 import IndexTape from '@/modules/present/components/terminal/IndexTape'
 
 /**
- * 终端同款顶栏（单一实现； 命名批：顶行重复的「分析账本」
+ * 终端同款顶栏（单一实现； 命名批：顶行重复的「预测复盘」
  * 链接删除——TopNav 就在其下 40px，同标签双入口冗余）+ logo（终端首页）+ 自选行情/关于 +
- * AI 披露小字 + HeaderActions（账号/反馈/运维）+ TopNav 一级导航（今日/我的/分析账本（可选）/市场/快讯）。
+ * AI 披露小字 + HeaderActions（账号/反馈/运维）+ TopNav 一级导航（今日/我的/预测复盘（可选）/市场/快讯）。
  * 冻结/收敛：顶行「终端预览」(`/v2`) 入口删除——V2 终端
  * 页面与路由保留、可深链（v2 及其子路由），只是一级入口撤下；同一撤下 TopNav 的
  * `/macro`、`/map` 两个一级项（见 TopNav.tsx 注释）。
  * 语义为 <header>（批断言：全站十个上层路由各渲染且仅渲染一个 <header>）。
- * StockTerminal、TerminalShell（分析账本（可选）/关于/虚拟盘）与 PageShell（我的/市场/方法论/隐私；
+ * StockTerminal、TerminalShell（预测复盘（可选）/关于/虚拟盘）与 PageShell（我的/市场/方法论/隐私；
  * 地图/宏观页面仍用 PageShell，只是不再占一级导航）共用——此前两处各自实现、当天即漂移：
  * ① IA 洞：StockTerminal 顶栏无 TopNav/HeaderActions——关注/市场入口在终端
  * 主入口不可见，只能绕道 /forecast 或 /about；
@@ -41,12 +41,12 @@ export default function TerminalHeader() {
         <div className="ml-auto flex items-center gap-2 whitespace-nowrap text-[11px]">
           {/* macro：自选/行情入口软下线（/terminal/watch 会落 /），不显示死链。 */}
           {!MACRO_MODE && <Link to="/terminal/watch" className="text-blue transition hover:underline">自选行情</Link>}
-          {/* 顶栏「关于」入口——首访用户一眼知道这是什么站；小字披露可选分析层性质。
+          {/* 顶栏「关于」入口——首访用户一眼知道这是什么站；小字披露可选预测性质。
  窄屏只保留「关于」链接，披露文案桌面可见（移动端在关于页可读）。 */}
           <Link to="/about" className="inline-flex min-h-11 items-center text-[12px] text-blue transition hover:underline">关于</Link>
           <span
             className="hidden text-[11px] text-ink2 md:inline"
-            title={MACRO_MODE ? '所有情景由 AI 生成，尚未裁决，仅供参考，不构成投资建议' : '可选分析层内容由 AI 生成并公开复盘裁决，仅供参考，不构成投资建议'}
+            title={MACRO_MODE ? '所有预测由 AI 生成，尚待验证，仅供参考，不构成投资建议' : '可选预测内容由 AI 生成并公开复盘验证，仅供参考，不构成投资建议'}
           >
             AI 生成 · 仅供参考
           </span>
@@ -59,7 +59,7 @@ export default function TerminalHeader() {
       {/* macro：宏观指数条是行情面（/api/index/quotes 已 404），整条不渲染；
  这也会避免 404 请求把首屏 React 树打断（TopNav 在它之后渲染）。 */}
       {!MACRO_MODE && !params.ticker && <IndexTape />}
-      {/* 一级页导航（今日/我的/分析账本（可选）/市场 + 快讯；地图/宏观 撤下一级导航、
+      {/* 一级页导航（今日/我的/预测复盘（可选）/市场 + 快讯；地图/宏观 撤下一级导航、
  页面保留可深链）——桌面横排、窄屏横向滚动，TopNav 原样式不动。 */}
       <TopNav className="border-t border-rule" />
     </header>

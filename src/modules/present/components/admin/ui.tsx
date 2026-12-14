@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { cn } from '@/modules/present/lib/utils'
 
-/** 危险等级 → 账本配色。四级：neutral(无害/只读) low(低危) medium(中危) high(高危)。 */
+/** 危险等级 → 记录配色。四级：neutral(无害/只读) low(低危) medium(中危) high(高危)。 */
 export type DangerLevel = 'neutral' | 'low' | 'medium' | 'high'
 
 const DANGER_CLASSES: Record<DangerLevel, string> = {

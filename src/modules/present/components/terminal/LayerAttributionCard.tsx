@@ -8,7 +8,7 @@
  * top-1 精选行（只显最强一层 rank-1），rank-1 行首挂「首要驱动」brass 徽标
  * （不加行高）；第二 SELECTED 行（弱/中信号）移入「展开全部五层」。
  * 对齐：徽标可见性由服务端 mainTension 决定（方向层 |score| 最高；
- * 层间信源均弱 → null）——null 时不挂徽标，改出诚实空态短句「暂无首要驱动（层间信源均弱）」。
+ * 层间来源均弱 → null）——null 时不挂徽标，改出诚实空态短句「暂无首要驱动（层间来源均弱）」。
  * L2 席位：L2 eligible 且 strong/moderate 且非 seat1 必占 seat2（展开态含）。
  * 全空态（eligible=0）：「暂无足够依据」+ 查看五层按钮，不堆叠空行。
  * - 展开态：mainTension 完整句引导行 + 固定 L1→L5 五行；无信号层走
@@ -317,7 +317,7 @@ function ExpandedRow({ layerKey, signal }: { layerKey: LayerKey; signal: LayerSi
 
 /**
  * 并购动机信号标签行（ma-prediction-reassessment- 阶段 1，
- * 个股页/L2 信号位标签行——状态性信号，不进 forecast 账本，不进默认态 top-2 席位）。
+ * 个股页/L2 信号位标签行——状态性信号，不进 forecast 记录，不进默认态 top-2 席位）。
  * - 位置：五层展开态 L2 关联方层行正下方（「L2 关联方层加标签行」；默认态不收行——
  * A1 增量回归闸 五层卡高 ≤125px 硬约束，默认态 +1 行 ≈ +24px 即破闸 103→127）；
  * - 诚实零噪音：无 maSignal 或判定文案为空 → 渲染 null，不留空行；
@@ -565,7 +565,7 @@ export default function LayerAttributionCard({ ticker }: { ticker: string }) {
   // （rank-1），第二 SELECTED 行移入「展开全部五层」；expandable 占位/头行交互不动。
   const picked = pickTop2(signals).slice(0, 1)
   const n = basisCount(signals)
-  // 对齐：服务端 mainTension 改按方向层 |score| 最高、层间信源均弱
+  // 对齐：服务端 mainTension 改按方向层 |score| 最高、层间来源均弱
   // → null。徽标是「这行是首要驱动」的断言，必须与服务端判定同源——null 时不挂徽标
   // 改出诚实空态短句显式消解；非 null 时维持既有
   // rank-1 落位。空态短句只在有行时渲染（0 行走 EmptyBody 分叉，不叠两套空态）。
@@ -621,10 +621,10 @@ export default function LayerAttributionCard({ ticker }: { ticker: string }) {
         ) : (
           <>
             {!hasMainTension && (
-              /* 诚实空态短句：mainTension=null = 层间信源均弱/无可拼装句，
+              /* 诚实空态短句：mainTension=null = 层间来源均弱/无可拼装句，
  显式说明「为什么这行没有首要驱动徽标」——实测「首要驱动弱→读起来自相矛盾」
  的消解点。中性 ink2 族（状态说明非方向信号），11px 同空态文案档。 */
-              <p className="py-0.5 text-[11px] leading-4 text-ink2">暂无首要驱动（层间信源均弱）</p>
+              <p className="py-0.5 text-[11px] leading-4 text-ink2">暂无首要驱动（层间来源均弱）</p>
             )}
             <DefaultRows signals={picked} showBadge={hasMainTension} />
           </>

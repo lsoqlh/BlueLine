@@ -18,7 +18,7 @@ export default function DataTab({ data }: { data: OpsData }) {
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   // 重复专题检测：列出标题高相似的对（个股页按 ticker 标识，不参与标题判重）。
-  // 供危险区展示「将合并哪些专题」；实际保留哪个由 mergeDuplicateStories 内部裁决。
+  // 供危险区展示「将合并哪些专题」；实际保留哪个由 mergeDuplicateStories 内部验证。
   const dupPairs = useMemo(() => {
     const pairs: [string, string][] = []
     const topicStories = stories.filter((s) => storyKindOf(s) !== 'stock')
@@ -33,7 +33,7 @@ export default function DataTab({ data }: { data: OpsData }) {
   }, [stories])
   const dupCount = dupPairs.length
 
-  // 选择文件后解析备份，显示「含多少专题/事件/信源 + 导出时间」摘要——键入确认前先看清选的是不是旧备份。
+  // 选择文件后解析备份，显示「含多少专题/事件/来源 + 导出时间」摘要——键入确认前先看清选的是不是旧备份。
   const pickFile = async (f: File | null) => {
     setFile(f)
     setPreview(null)
@@ -136,7 +136,7 @@ export default function DataTab({ data }: { data: OpsData }) {
           <StatCard label="图片覆盖" value={`${s.imageEvents}/${s.events} · ${s.imageCoveragePct}%`} />
           <StatCard label="提及股票" value={s.tickers} />
           <StatCard label="个股页" value={s.stockStories ?? 0} />
-          <StatCard label="信源" value={s.sources} />
+          <StatCard label="来源" value={s.sources} />
           <StatCard label="数据大小" value={fmtBytes(s.bytes)} />
           <StatCard label="模型" value={data.live.model} />
         </div>
@@ -145,13 +145,13 @@ export default function DataTab({ data }: { data: OpsData }) {
       <SectionCard title="备份">
         <div className="flex flex-wrap items-center gap-2">
           <AdminButton level="neutral" disabled={busy} onClick={() => void downloadBackup()}>下载备份</AdminButton>
-          <span className="text-xs text-ink2">下载完整 JSON 备份（专题 + 动态 + 信源）。</span>
+          <span className="text-xs text-ink2">下载完整 JSON 备份（专题 + 动态 + 来源）。</span>
         </div>
       </SectionCard>
 
       <DangerZone
         title="恢复备份（覆盖现有数据）"
-        description="用该 JSON 备份覆盖当前专题、动态和信源数据。服务器会先自动生成 data.json.bak 兜底，但这一步不可逆，请确认备份无误。"
+        description="用该 JSON 备份覆盖当前专题、动态和来源数据。服务器会先自动生成 data.json.bak 兜底，但这一步不可逆，请确认备份无误。"
       >
         <div className="space-y-3">
           <input
@@ -167,7 +167,7 @@ export default function DataTab({ data }: { data: OpsData }) {
           </div>
           {preview && (
             <div className="border border-brass/40 bg-brass/5 p-2 text-xs text-ink2">
-              此备份含 <span className="font-semibold text-ink">{preview.stories}</span> 专题 · <span className="font-semibold text-ink">{preview.events}</span> 事件 · <span className="font-semibold text-ink">{preview.sources}</span> 信源
+              此备份含 <span className="font-semibold text-ink">{preview.stories}</span> 专题 · <span className="font-semibold text-ink">{preview.events}</span> 事件 · <span className="font-semibold text-ink">{preview.sources}</span> 来源
               {preview.savedAt ? ` · 导出时间 ${fmtTime(preview.savedAt)}` : ''}
               {preview.stories === 0 && <span className="text-up">（缺少 stories，无法恢复）</span>}
             </div>

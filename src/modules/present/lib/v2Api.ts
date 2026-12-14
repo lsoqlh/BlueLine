@@ -43,14 +43,14 @@ export interface V2StorySummary {
   events?: NewsEvent[]
 }
 
-/** 预测账本口径分档计数（**只有 `/api/v2/forecasts` 下发**；全站真值，不受本次
+/** 预测记录口径分档计数（**只有 `/api/v2/forecasts` 下发**；全站真值，不受本次
  * 请求参数/切片影响）。 */
 export type V2ForecastCounts = { all: number; event: number; pending: number; graded: number }
 
 /** 大类口径分档计数（`/api/v2/stories` 与 `/api/v2/terminal/*` 下发；**全站真值**，
  * 与本次请求的 kind/category/q 筛选及 limit/offset 切片**无关**）。
  * ⚠ 与 `V2ForecastCounts` **同名不同口径**（服务端同样是两套：v2-api.mjs 的
- * `categoryCounts` vs 账本 counts）——两处 counts 是两个东西，各自挂在自己的返回类型上，
+ * `categoryCounts` vs 记录 counts）——两处 counts 是两个东西，各自挂在自己的返回类型上，
  * **不得互相赋值或共用类型**（同名两口径长在类型契约里，正是本专项要治的病）。
  * watch 恒 0：自选是账号内客户端状态，服务端无账号上下文（`/api/v2/terminal/watch`
  * 400 WATCH_NOT_SERVER_SIDE 是刻意设计）——不发明数字。 */
@@ -73,7 +73,7 @@ export interface V2Paged<T> {
   nextCursor?: string | null
 }
 
-/** 预测账本条目（/api/v2/forecasts）：服务端把 forecast.events/graded（事件预测）
+/** 预测记录条目（/api/v2/forecasts）：服务端把 forecast.events/graded（事件预测）
  * 拍平后各加 storyId/storyTitle/kind 返回。禁止 [key:string]:unknown 松取。 */
 export interface V2ForecastItem {
   storyId: string
@@ -91,7 +91,7 @@ export interface V2ForecastItem {
   predType?: 'calendar' | 'result'
   tickers?: string[]
   rationale?: string
-  /** 裁决结论（已复盘条目才有；缺失=待验证）。 */
+  /** 验证结论（已复盘条目才有；缺失=待验证）。 */
   verdict?: {
     status: 'hit' | 'partial' | 'miss' | 'unverifiable'
     note?: string
@@ -175,7 +175,7 @@ export function fetchV2StoryEvents(id: string, params?: { offset?: number; limit
   return v2Get<V2Paged<NewsEvent>>(`/api/v2/stories/${encodeURIComponent(id)}/events${qs(params ?? {})}`, signal)
 }
 
-/** `/api/v2/forecasts`：`counts` 为**账本口径**全站真值（V2ForecastCounts，与 V2CategoryCounts
+/** `/api/v2/forecasts`：`counts` 为**记录口径**全站真值（V2ForecastCounts，与 V2CategoryCounts
  * 同名不同口径）。`limit` 服务端上限 500。 */
 export function fetchV2Forecasts(params?: { kind?: string; status?: string; offset?: number; limit?: number }, signal?: AbortSignal) {
   return v2Get<V2Paged<V2ForecastItem> & { counts?: V2ForecastCounts }>(`/api/v2/forecasts${qs(params ?? {})}`, signal)

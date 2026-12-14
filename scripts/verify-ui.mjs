@@ -4737,7 +4737,7 @@ async function checkCommodityRail(browser) {
   // `MACRO_MODE` 分支）：nav 的 aria-label = 「品类情景」（full=「品类预测」）
   // 徽章 = 「N 情景」只在 pending>0 时渲染（full=「N待·X%」/「—」）。测量对象没变、只是文案
   // 按形态改写 ⇒ 选择器与期望文本按形态取**页面同源**口径；full 判据一字不改（未放宽）。
-  const RAIL_LABEL = MACRO_UI ? '品类情景' : '品类预测'
+  const RAIL_LABEL = '品类预测'
   const railNavSel = `nav[aria-label="${RAIL_LABEL}"]`
   // ── 期望值副本（与 commodityCategories.ts / signals.recordOf 同口径，改口径必须两边同步）──
   const AGRI_TAGS = ['agriculture', 'agriculture.commodities', 'agriculture.food']
@@ -4823,7 +4823,7 @@ async function checkCommodityRail(browser) {
   const rate = done >= 5 ? acc.hit / done : null
   // macro 徽章契约（CategoryRail.tsx `MACRO_MODE`）：pending>0 → 「N 情景」；pending=0 → **不渲染**
   // 徽章（chip 只剩品类名）。full 契约不变（「N待·X%」/「—」）。期望文本与页面同源，不是放宽。
-  const expBadgeMacro = acc.pending > 0 ? `${acc.pending} 情景` : null
+  const expBadgeMacro = acc.pending > 0 ? `${acc.pending} 预测` : null
   const expBadge = MACRO_UI
     ? (expBadgeMacro ?? '(无徽章·pending=0)')
     : acc.total === 0
@@ -4877,7 +4877,7 @@ async function checkCommodityRail(browser) {
   }
   const doneMetal = accMetal.hit + accMetal.miss
   const rateMetal = doneMetal >= 5 ? accMetal.hit / doneMetal : null
-  const expBadgeMetalMacro = accMetal.pending > 0 ? `${accMetal.pending} 情景` : null
+  const expBadgeMetalMacro = accMetal.pending > 0 ? `${accMetal.pending} 预测` : null
   const expBadgeMetal = MACRO_UI
     ? (expBadgeMetalMacro ?? '(无徽章·pending=0)')
     : accMetal.total === 0
@@ -4924,7 +4924,7 @@ async function checkCommodityRail(browser) {
         .filter((a) => !a.closest('[data-block="forecast-top-claims"]')) // 跨品类「近期事件情景」摘要块不算品类账本 items（判据本意=品类账本命中集互斥）
         .map((a) => a.getAttribute('href') || '')
         .filter((h) => !h.startsWith('/forecast'))
-      const tabActive = [...document.querySelectorAll('button')].some((b) => (b.textContent || '').trim() === '当前筛选' && (b.className || '').includes('border-ink'))
+      const tabActive = [...document.querySelectorAll('button')].some((b) => (b.textContent || '').trim() === '当前分类' && (b.className || '').includes('border-ink'))
       return { badge, links, tabActive }
     })()`)
     // 解析锚点 → story id
@@ -4966,7 +4966,7 @@ async function checkCommodityRail(browser) {
     // C3 徽章文本与期望 categoryRecord 一致
     // macro：期望「N 情景」时逐字比对；pending=0（页面不渲徽章）时，DOM 末行不得是「N 情景」。
     const badgeOk = MACRO_UI
-      ? (expBadgeMacro != null ? dom.badge === expBadgeMacro : !/^\d+ 情景$/.test(dom.badge))
+      ? (expBadgeMacro != null ? dom.badge === expBadgeMacro : !/^\d+ 预测$/.test(dom.badge))
       : dom.badge === expBadge
     checks.push({
       name: '品类 rail·徽章（C3）', ok: badgeOk, res: '1280x800',
@@ -4993,7 +4993,7 @@ async function checkCommodityRail(browser) {
         .filter((a) => !a.closest('[data-block="forecast-top-claims"]')) // 跨品类「近期事件情景」摘要块不算品类账本 items（判据本意=品类账本命中集互斥）
         .map((a) => a.getAttribute('href') || '')
         .filter((h) => !h.startsWith('/forecast'))
-      const tabActive = [...document.querySelectorAll('button')].some((b) => (b.textContent || '').trim() === '当前筛选' && (b.className || '').includes('border-ink'))
+      const tabActive = [...document.querySelectorAll('button')].some((b) => (b.textContent || '').trim() === '当前分类' && (b.className || '').includes('border-ink'))
       return { badge, links, tabActive }
     })()`)
       const itemIdsMetal = new Set()
@@ -5044,7 +5044,7 @@ async function checkCommodityRail(browser) {
         note: '正例：BHP/RIO/紫金/五矿资源 ∈ 金属 · 负例：牧原/云天化/佳沃/百果园 ∉ 金属（反向同理）',
       })
       const badgeMetalOk = MACRO_UI
-        ? (expBadgeMetalMacro != null ? domMetal.badge === expBadgeMetalMacro : !/^\d+ 情景$/.test(domMetal.badge))
+        ? (expBadgeMetalMacro != null ? domMetal.badge === expBadgeMetalMacro : !/^\d+ 预测$/.test(domMetal.badge))
         : domMetal.badge === expBadgeMetal
       checks.push({
         name: '品类 rail·金属徽章（C-M4）', ok: badgeMetalOk, res: '1280x800',

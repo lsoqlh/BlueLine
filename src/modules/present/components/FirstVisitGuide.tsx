@@ -12,7 +12,7 @@
  * 纸色/rule 边线 token，零新色值；占自身一行（首访用户可接受），关闭即消失。
  * - 文案（定位 v3.0）：品牌句只认全站唯一版本
  * 「Blue Line · 新闻历史 · 事件证据 · 可追溯」，破折号后先讲**可追溯本体**——
- * 每条事件带来源与时间、可回溯到原文；再补一句「分析层为可选」。
+ * 每条事件带来源与时间、可回溯到原文；再补一句「预测为可选」。
  * 旧版自造 tagline（AI 情报站系列）已删，不另起第二版品牌句，也不把预测写成主卖点。 */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
@@ -45,7 +45,7 @@ export default function FirstVisitGuide() {
   return (
     <div className="flex shrink-0 items-center gap-2 border-b border-rule bg-paper2/60 px-3 py-1.5">
       <p className="min-w-0 flex-1 text-[11px] leading-4 text-ink">
-        Blue Line · 新闻历史 · 事件证据 · 可追溯——每条事件带来源与时间，可回溯到原文；分析层为可选。
+        Blue Line · 新闻历史 · 事件证据 · 可追溯——每条事件带来源与时间，可回溯到原文；预测为可选。
       </p>
       <Link to="/about" className="shrink-0 text-[11px] text-blue transition hover:underline">
         了解我们 →

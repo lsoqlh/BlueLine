@@ -78,8 +78,8 @@ function ReliabilityBreakdown({ story }: { story: Story }) {
       {open && (
         <div className="mt-2 space-y-1.5 text-[12px]">
           <p className="text-ink2">
-            每个信源都有分级评分；事件可信度 = 其信源评分的平均值，故事可信度 = 全部事件的汇总平均。
-            官方背景媒体与未经证实的信源会拉低评分。
+            每个来源都有分级评分；事件可信度 = 其来源评分的平均值，故事可信度 = 全部事件的汇总平均。
+            官方背景媒体与未经证实的来源会拉低评分。
           </p>
           {TIER_ORDER.filter((t) => perTier.has(t)).map((t) => {
             const entry = perTier.get(t)!
@@ -120,7 +120,7 @@ function exportTimelineMd(story: Story) {
     lines.push('')
     const srcs = ev.sourceIds.map((id) => getSource(id)).filter(Boolean)
     if (srcs.length) {
-      lines.push(`信源：${srcs.map((s) => (s!.url ? `[${s!.name}](${s!.url})` : s!.name)).join(' · ')}`)
+      lines.push(`来源：${srcs.map((s) => (s!.url ? `[${s!.name}](${s!.url})` : s!.name)).join(' · ')}`)
       lines.push('')
     }
   }
@@ -360,7 +360,7 @@ function EventEditForm({
 }
 
 const FORECAST_CONFIDENCE = {
-  high: { label: '高置信', cls: 'border-brass/40 bg-brass/10 text-brass-deep' },
+  high: { label: '可信度较高', cls: 'border-brass/40 bg-brass/10 text-brass-deep' },
   medium: { label: '中置信', cls: 'border-ink/40 bg-ink/10 text-ink' },
   low: { label: '低置信', cls: 'border-rule bg-paper2/60 text-ink2' },
 } as const
@@ -379,7 +379,7 @@ function ForecastCard({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const forecast = story.forecast
-  // 本卡战绩 = 事件口径：`eventRecord([story])`，与 /forecast 的事件账本同源同门槛。
+  // 本卡战绩 = 事件口径：`eventRecord([story])`，与 /forecast 的预测记录同源同门槛。
   const rec = useMemo(() => (forecast ? eventRecord([story]) : null), [forecast, story])
   // 游客也看到预测卡片（含空态说明），而不是无预测时整卡消失——核心卖点不该对游客隐藏
   if (!forecast && !story.analysis && !isAdmin && story.kind === 'stock') return null
@@ -422,10 +422,10 @@ function ForecastCard({
           </span>
         )}
         {/* 跨专题战绩说明：个股形态常驻微行（本页无高度闸）；
- 本块只计该股直接关联的事件预测，跨专题（如恒指）在分析账本另计。 */}
+ 本块只计该股直接关联的事件预测，跨专题（如恒指）在预测复盘另计。 */}
         {rec && storyKindOf(story) === 'stock' && (
           <span className="w-full text-[11px] leading-4 text-ink2">
-            仅计个股直接关联的事件预测（本股共 {rec.total} 笔）；跨专题（如恒指）另计——见分析账本
+            仅计个股直接关联的事件预测（本股共 {rec.total} 笔）；跨专题（如恒指）另计——见预测复盘
           </span>
         )}
         {isAdmin && (
@@ -480,9 +480,9 @@ function ForecastCard({
               <li key={`${ev.date}-${i}`} className="flex items-start gap-3">
                 {/* （实测批，与 OverviewPane.PendingList / PredictionFilterBar
  同口径）：观察期预测（date_insensitive）的 date 只是「最早可能发生日」参考，
- 不显示 MM/DD，改「持续观察」——与分析账本「无固定日期 · 持续观察」一致。 */}
+ 不显示 MM/DD，改「持续观察」——与预测复盘「无固定日期 · 持续观察」一致。 */}
                 {ev.dateSensitivity === 'date_insensitive' ? (
-                  /* 期限裁决规则：两态徽标 title 统一走 dueBadgeTitle */
+                  /* 期限验证规则：两态徽标 title 统一走 dueBadgeTitle */
                   <span className="mt-0.5 shrink-0 rounded-md border border-blue/40 bg-blue/10 px-1.5 py-0.5 text-[11px] text-blue" title={dueBadgeTitle({ at: ev.date, sensitivity: 'date_insensitive' })}>
                     持续观察
                   </span>
@@ -509,7 +509,7 @@ function ForecastCard({
                         )}
                         title={stripSrvText(ev.verdict.note)}
                       >
-                        {ev.verdict.status === 'hit' ? '✓ 命中' : ev.verdict.status === 'partial' ? '− 部分' : ev.verdict.status === 'miss' ? '✗ 未中' : '? 无法证实'}
+                        {ev.verdict.status === 'hit' ? '✓ 命中' : ev.verdict.status === 'partial' ? '− 部分' : ev.verdict.status === 'miss' ? '✗ 未中' : '? 无法验证'}
                       </span>
                     )}
                     {onTickerClick && (ev.tickers ?? []).map((sym) => (
@@ -546,7 +546,7 @@ function ForecastCard({
       {(forecast?.graded?.length ?? 0) > 0 && (
         <details className="mt-3 border-t border-blue/20 pt-2.5">
           <summary className="cursor-pointer text-[12px] text-ink2 transition hover:text-ink">
-            预测复盘记录（{forecast!.graded!.filter((g) => g.verdict?.status === 'hit').length} 命中 / {forecast!.graded!.filter((g) => g.verdict?.status === 'partial').length} 部分{forecast!.graded!.filter((g) => g.verdict?.status === 'unverifiable').length > 0 ? ` / ${forecast!.graded!.filter((g) => g.verdict?.status === 'unverifiable').length} 无法证实` : ''} / {forecast!.graded!.length} 条已到期）
+            预测复盘记录（{forecast!.graded!.filter((g) => g.verdict?.status === 'hit').length} 命中 / {forecast!.graded!.filter((g) => g.verdict?.status === 'partial').length} 部分{forecast!.graded!.filter((g) => g.verdict?.status === 'unverifiable').length > 0 ? ` / ${forecast!.graded!.filter((g) => g.verdict?.status === 'unverifiable').length} 无法验证` : ''} / {forecast!.graded!.length} 条已到期）
           </summary>
           <ol className="mt-2 space-y-1.5">
             {forecast!.graded!.map((g, i) => (
@@ -561,7 +561,7 @@ function ForecastCard({
                   )}
                   title={stripSrvText(g.verdict?.note)}
                 >
-                  {g.verdict?.status === 'hit' ? '✓ 命中' : g.verdict?.status === 'partial' ? '− 部分' : g.verdict?.status === 'miss' ? '✗ 未中' : g.verdict ? '? 无法证实' : '待复盘'}
+                  {g.verdict?.status === 'hit' ? '✓ 命中' : g.verdict?.status === 'partial' ? '− 部分' : g.verdict?.status === 'miss' ? '✗ 未中' : g.verdict ? '? 无法验证' : '待复盘'}
                 </span>
                 <span className="text-ink2">
                   <span className="font-mono text-ink2">{fmtDateMD(g.date)}</span> {g.title}
@@ -727,7 +727,7 @@ function TimelineSection({
                 type="button"
                 onClick={onBackfillImages}
                 className="rounded-none border border-brass/50 bg-brass/10 px-2.5 py-1 text-[12px] text-brass-deep transition active:scale-95 hover:bg-brass/20"
-                title="对无图旧事件按信源再查询封面图"
+                title="对无图旧事件按来源再查询封面图"
               >
                 补旧图
               </button>
@@ -936,10 +936,10 @@ function StockMetaCard({
     },
     { label: '地点', value: story.location?.place ?? null },
     { label: '追踪事件', value: `${story.eventTotal ?? story.events.length} 条` },
-    // 去伪量化：原「平均可信度 78/100」删除——那是信源评分的平均值
-    // 与概率/胜率读感冲突。改报**可核对的信源分层**（高 ≥70 / 中 ≥50 / 低 <50），
-    // 无信源显「—」；数字直接来自 events.sourceIds × 信源注册表，零推断。
-    { label: '信源', value: story.sourceTotal != null ? `${story.sourceTotal} 家（全量）· ${sourceTierSummary(sourceTierCounts(story.events)) ?? '分层暂缺'}（已加载分层）` : sourceTierSummary(sourceTierCounts(story.events)) ?? '—' },
+    // 去伪量化：原「平均可信度 78/100」删除——那是来源评分的平均值
+    // 与概率/胜率读感冲突。改报**可核对的来源分层**（高 ≥70 / 中 ≥50 / 低 <50），
+    // 无来源显「—」；数字直接来自 events.sourceIds × 来源注册表，零推断。
+    { label: '来源', value: story.sourceTotal != null ? `${story.sourceTotal} 个` : (sourceTierSummary(sourceTierCounts(story.events)) ?? '—') },
   ].filter((r) => r.value != null)
 
   return (
@@ -1174,7 +1174,7 @@ function StoryBriefs({ story }: { story: Story }) {
     <section data-block="story-briefs" aria-label="近期主线" className="mx-auto mt-5 max-w-3xl">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-1.5">
         <h2 className="font-serif text-[15px] font-bold text-ink">近期主线</h2>
-        <span className="font-mono text-[11px] text-ink2">事件依据 · 点击回原文/证据</span>
+        <span className="font-mono text-[11px] text-ink2">事件依据 · 点击查看原文与来源</span>
       </div>
       <ol className="mt-2 divide-y divide-rule/60">
         {briefs.map((ev, i) => (
@@ -1197,8 +1197,8 @@ function StoryBriefs({ story }: { story: Story }) {
   )
 }
 
-/** 专题级信源列表（读者层）：把事件内散落的 sourceIds 汇总成
- * “本专题信源 N 家”，优先给有事件级 URL 的信源外链；没有 URL 的明确标注。
+/** 专题级来源列表（读者层）：把事件内散落的 sourceIds 汇总成
+ * “本专题来源 N 家”，优先给有事件级 URL 的来源外链；没有 URL 的明确标注。
  * 只使用已加载事件，避免为了列表再发一次全量请求。 */
 function StorySourceSummary({ story }: { story: Story }) {
   const rows = useMemo(() => {
@@ -1219,9 +1219,9 @@ function StorySourceSummary({ story }: { story: Story }) {
   if (!rows.length) return null
   const linkedCount = rows.filter((r) => r.url).length
   return (
-    <section data-block="story-sources" aria-label="本专题信源" className="mx-auto mt-5 max-w-3xl border-y border-rule py-3">
+    <section data-block="story-sources" aria-label="本专题来源" className="mx-auto mt-5 max-w-3xl border-y border-rule py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-serif text-[15px] font-bold text-ink">本专题信源</h2>
+        <h2 className="font-serif text-[15px] font-bold text-ink">本专题来源</h2>
         <span className="font-mono text-[11px] text-ink2">
           {story.sourceTotal ?? rows.length} 家（全量）· 下列 Top {rows.length} 按已加载事件统计 · T0 官方 {rows.filter((r) => r.tier === 'official').length} · T1 媒体 {rows.filter((r) => r.tier === 'wire' || r.tier === 'mainstream' || r.tier === 'state_media').length} · T2 雷达 {rows.filter((r) => r.tier === 'osint' || r.tier === 'rumor').length} · 有链接 {linkedCount}
         </span>
@@ -1235,7 +1235,7 @@ function StorySourceSummary({ story }: { story: Story }) {
                 {r.name} ↗
               </a>
             ) : (
-              <span className="text-ink2" title="该信源在本专题已加载事件中没有原文 URL">{r.name}</span>
+              <span className="text-ink2" title="该来源在本专题已加载事件中没有原文 URL">{r.name}</span>
             )}
             <span className="font-mono text-[11px] tabular-nums text-ink2">{r.n}</span>
           </li>
@@ -1642,7 +1642,7 @@ export default function StoryPage() {
               />
             </section>
 
-            {/* 预测/裁决区块（现有组件不动，归位到时间线之后） */}
+            {/* 预测/验证区块（现有组件不动，归位到时间线之后） */}
             <ForecastCard
               story={story}
               isAdmin={isAdmin}
@@ -1989,9 +1989,9 @@ export default function StoryPage() {
             </div>
             <dl className="mt-3 space-y-2 text-[13px]">
               <div className="flex justify-between"><dt className="text-ink2">已追踪事件</dt><dd className="text-ink">{story.eventTotal ?? story.events.length} 条</dd></div>
-              {/* 去伪量化：原「平均可信度 N/100」删除，改报信源分层家数（见 lib/storyEvidence）。 */}
-              <div className="flex justify-between" title="去重后的入库信源家数，按信源评分分档：高 ≥70 / 中 ≥50 / 低 <50">
-                <dt className="text-ink2">信源</dt>
+              {/* 去伪量化：原「平均可信度 N/100」删除，改报来源分层家数（见 lib/storyEvidence）。 */}
+              <div className="flex justify-between" title="去重后的入库来源家数，按来源评分分档：高 ≥70 / 中 ≥50 / 低 <50">
+                <dt className="text-ink2">来源</dt>
                 <dd className="text-ink">{story.sourceTotal != null ? `${story.sourceTotal} 家（全量）` : sourceTierSummary(sourceTierCounts(story.events)) ?? '—'}</dd>
               </div>
               <div className="flex justify-between"><dt className="text-ink2">上次 AI 扫描</dt><dd className="text-ink">{new Date(story.lastRefreshed).toLocaleTimeString('zh-CN')}</dd></div>
@@ -2036,10 +2036,10 @@ export default function StoryPage() {
  第三批已把「图表统计块的来源·口径·单位必须在 DOM 文本内」立为硬要求（DS-P3），
  本块是那条硬要求在专题页的落点——**不许改成只有 title/aria 的悬浮提示**。 */}
       <footer data-block="chart-provenance" className="mt-6 border-t border-rule pt-2 font-mono text-[11px] leading-5 tabular-nums text-ink2">
-        数据来源：站内事件账本（<span data-block="source-note">/api/story/{story.id}/events 全量 {story.eventTotal ?? story.events.length} 条</span>）；
+        数据来源：站内预测记录（<span data-block="source-note">/api/story/{story.id}/events 全量 {story.eventTotal ?? story.events.length} 条</span>）；
         事件计数口径：一条事件一条账目，按 story_events 关联去重后计数（检索覆盖决定下限，≠ 全网真实发生次数）；
         更新频率：有新事件且预测超 24h 时刷新（AI 扫描间隔由更新优先级 {story.urgency}/5 决定，不代表看涨/看跌）；
-        信源数=入库信源计数。地点/时间为已收录事件的锚点，非事件全集的统计口径。非投资建议。
+        来源数=入库来源计数。地点/时间为已收录事件的锚点，非事件全集的统计口径。非投资建议。
       </footer>
       </>
       )}

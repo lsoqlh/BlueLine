@@ -33,7 +33,7 @@ export default function PredictionFilterBar({
   onSelect: (key: string | null) => void
 }) {
   const [expanded, setExpanded] = useState(false)
-  // pending 事件预测 = forecast.events 里未裁决的（与 ForecastCard 主列表同源）。
+  // pending 事件预测 = forecast.events 里待验证的（与 ForecastCard 主列表同源）。
   // graded（已到期归档，展示在复盘 details 里）与 price（涨跌）都不进本条。
   const preds = (story.forecast?.events ?? []).filter((e) => !e.verdict)
   if (preds.length === 0) return null
@@ -56,10 +56,10 @@ export default function PredictionFilterBar({
           const inner = (
             <>
               {/* 观察期预测（date_insensitive）显示「持续观察」而非
- 参考日 MM/DD——与分析账本「无固定日期 · 持续观察」同口径（真源 =
+ 参考日 MM/DD——与预测复盘「无固定日期 · 持续观察」同口径（真源 =
  forecast_events.date_sensitivity，见 OverviewPane.PendingList 同款注释）。 */}
               {e.dateSensitivity === 'date_insensitive' ? (
-                /* 期限裁决规则：徽标 title 统一走 dueBadgeTitle（两态同款口径） */
+                /* 期限验证规则：徽标 title 统一走 dueBadgeTitle（两态同款口径） */
                 <span className="shrink-0 text-[11px] text-ink2" title={dueBadgeTitle({ at: e.date, sensitivity: 'date_insensitive' })}>持续观察</span>
               ) : (
                 <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink2" title={dueBadgeTitle({ at: e.date, sensitivity: 'date_sensitive' })}>

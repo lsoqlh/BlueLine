@@ -80,7 +80,7 @@ export default function WatchlistPage() {
   }, [accountHash, accountVersion])
 
   return (
-    <PageShell title="我的" sub="账本 · 专题 · 个股 · 行情">
+    <PageShell title="我的" sub="记录 · 专题 · 个股 · 行情">
       {showAccount && (
         <AccountModal onClose={() => {
           setShowAccount(false)
@@ -141,7 +141,7 @@ export default function WatchlistPage() {
                   </div>
                   <div className="mt-0.5 truncate text-[12px] text-ink2">预测：{item.forecastTitle}</div>
                   <div className="mt-0.5 text-[11px] text-ink2">
-                    {item.date} 到期 · 到期回来看裁决 →
+                    {item.date} 到期 · 到期回来看验证 →
                   </div>
                 </Link>
               ))}
@@ -151,7 +151,7 @@ export default function WatchlistPage() {
           )}
         </section>
 
-        {/* ①″ 本周回顾（留存闭环 MVP）：最近 7 天全站账本摘要 */}
+        {/* ①″ 本周回顾（留存闭环 MVP）：最近 7 天全站记录摘要 */}
         <section className="border border-rule bg-paper2/30 p-4">
           <h2 className="mb-2 flex items-center gap-2 border-b border-rule pb-1.5 font-serif text-[13px] font-bold tracking-[0.3em] text-ink2">
             本周回顾
@@ -162,7 +162,7 @@ export default function WatchlistPage() {
           {digestError ? (
             <p className="py-3 text-center text-[12px] text-ink2">{digestError}</p>
           ) : !digest ? (
-            <p className="py-3 text-center text-[12px] text-ink2">正在汇总本周账本…</p>
+            <p className="py-3 text-center text-[12px] text-ink2">正在汇总本周记录…</p>
           ) : (
             <div className="space-y-3">
               <div className="grid grid-cols-3 gap-2 text-center">
@@ -172,7 +172,7 @@ export default function WatchlistPage() {
                 </div>
                 <div className="border border-rule/70 bg-paper/60 px-2 py-2">
                   <div className="text-lg font-bold text-ink">{digest.graded.total}</div>
-                  <div className="text-[11px] text-ink2">已裁决预测</div>
+                  <div className="text-[11px] text-ink2">已验证预测</div>
                 </div>
                 <div className="border border-rule/70 bg-paper/60 px-2 py-2">
                   <div className="text-lg font-bold text-ink">{digest.pending}</div>
@@ -180,7 +180,7 @@ export default function WatchlistPage() {
                 </div>
               </div>
               <p className="text-[11px] text-ink2">
-                已裁决：hit {digest.graded.hit} · miss {digest.graded.miss} · partial {digest.graded.partial}
+                已验证：hit {digest.graded.hit} · miss {digest.graded.miss} · partial {digest.graded.partial}
               </p>
               <div>
                 <div className="mb-1 text-[11px] font-semibold text-ink2">Top 5 专题</div>

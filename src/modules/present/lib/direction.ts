@@ -5,7 +5,7 @@
  * ForecastLedger.PriceDirectionText 的词→类映射、
  * StoryPage 的 DIRECTION_META、
  * MarketsPage 的内联三元，
- * 且 flat 词汇分裂为「横盘」（StoryPage）/「震荡」（账本、市场页）。
+ * 且 flat 词汇分裂为「横盘」（StoryPage）/「震荡」（记录、市场页）。
  * 现统一为这里的 DIRECTION_META，三处同源；flat 词汇统一为「横盘」——
  * 方向预测 flat = 横盘整理（sideways），「震荡」暗示波动幅度、语义不准。
  * 词汇只在渲染时由 direction 枚举派生，不落库、不进搜索索引，改词无数据迁移成本。

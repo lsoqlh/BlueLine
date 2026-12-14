@@ -29,7 +29,7 @@ export interface PendingItem {
   confidence?: 'high' | 'medium' | 'low'
   /** 推测依据（LLM 生成的 rationale） */
   rationale?: string
-  /** 可裁决 rubric：裁决来源 / 证伪条件 */
+  /** 可验证 rubric：验证来源 / 证伪条件 */
   resolutionSource?: string
   falsification?: string
   /** 事件预测生成时分类：date_sensitive（硬日期）| date_insensitive（观察期） */
@@ -74,8 +74,8 @@ export function extractPending(list: ForecastSource[]): PendingItem[] {
   })
 }
 
-/** 置信度徽章：纸墨账本语义色——高置信=黄铜、中置信=墨、低置信=淡墨（黄铜与命中章同色：官方可信语义）。 */
-export const CONF_LABEL: Record<'high' | 'medium' | 'low', string> = { high: '高置信', medium: '中置信', low: '低置信' }
+/** 置信度徽章：纸墨记录语义色——可信度较高=黄铜、中置信=墨、低置信=淡墨（黄铜与命中章同色：官方可信语义）。 */
+export const CONF_LABEL: Record<'high' | 'medium' | 'low', string> = { high: '可信度较高', medium: '中置信', low: '低置信' }
 export const CONF_COLOR: Record<'high' | 'medium' | 'low', string> = {
   high: 'border-brass text-brass',
   medium: 'border-ink text-ink',
@@ -83,8 +83,8 @@ export const CONF_COLOR: Record<'high' | 'medium' | 'low', string> = {
 }
 
 /** 置信徽章悬停说明（去伪量化）：模型的置信档是**自评**，不是校准概率；
- * 页面不显示概率百分数，读者不该把「高置信」读成「高胜率」。今日页 hero 与列表徽章共用。
- * 用 title 承载解释（不占可见文字），可见面只留「高置信/中置信/低置信」三档。 */
+ * 页面不显示概率百分数，读者不该把「可信度较高」读成「高胜率」。今日页 hero 与列表徽章共用。
+ * 用 title 承载解释（不占可见文字），可见面只留「可信度较高/中置信/低置信」三档。 */
 export const CONF_TITLE_NOTE = '模型自评置信度，非校准概率'
 
 /** 置信档（事件预测无自评置信时按 low）。 */
@@ -92,16 +92,16 @@ export function heroConfidence(p: PendingItem): 'high' | 'medium' | 'low' {
   return p.confidence ?? 'low'
 }
 
-/** 期限裁决规则：事件预测两种到期语义的一句话口径。
+/** 期限验证规则：事件预测两种到期语义的一句话口径。
  * 消费位 = 预测卡的日期/「持续观察」徽标 title + 待验证列表脚注（触屏等价 = 脚注常驻可见）。
- * 与账本「日期敏感/持续观察」子账、服务端裁决选题（date_sensitivity）同口径。 */
-export const DUE_RULE_NOTE = '有具体期限→到期按期限裁决；持续观察→无固定日期不裁决（持续复核）'
+ * 与记录「日期敏感/持续观察」子账、服务端验证选题（date_sensitivity）同口径。 */
+export const DUE_RULE_NOTE = '有具体期限→到期按期限验证；持续观察→无固定日期不验证（持续复核）'
 
 /** 事件预测期限徽标 title（有期限 / 持续观察两态；含「9月14日前」式标题文本场景——
  * 期限说明挂在日期徽标上，不依赖标题措辞）。 */
 export function dueBadgeTitle(p: Pick<PendingItem, 'at' | 'sensitivity'>): string {
   if (p.sensitivity === 'date_insensitive') {
-    return `观察期预测：不设固定到期日（参考日 ${p.at} 仅为最早可能发生日，不参与到期裁决）· ${DUE_RULE_NOTE}`
+    return `观察期预测：不设固定到期日（参考日 ${p.at} 仅为最早可能发生日，不参与到期验证）· ${DUE_RULE_NOTE}`
   }
   return `到期日 ${p.at}：到期后按实际动态核对 · ${DUE_RULE_NOTE}`
 }
@@ -112,7 +112,7 @@ export function dueLabel(p: PendingItem): string {
 }
 
 /** 带倒计时的到期文案（叙事表徽章行右侧）：
- * 「08/24 见分晓 · 距今 4 天」；到期日当天「今日见分晓」；逾期「已到期 · 待裁决」；
+ * 「08/24 见分晓 · 距今 4 天」；到期日当天「今日见分晓」；逾期「已到期 · 待验证」；
  * date_insensitive「持续观察」不加倒计时。日粒度与叙事表 dueBucketOf 同口径（UTC 日界）。
  * 新增函数而非改 dueLabel——dueLabel 仍服务更新流钩子带/事件详情页等既有消费位。 */
 export function dueCountdownLabel(p: PendingItem, now = Date.now()): string {
@@ -122,7 +122,7 @@ export function dueCountdownLabel(p: PendingItem, now = Date.now()): string {
   // 本地日切片（与 utils.todayLocal 同口径）：UTC 切片在 UTC+8/10 每天凌晨会错标昨天
   const todayT = Date.parse(`${todayLocal(new Date(now))}T00:00:00Z`)
   const days = Math.round((due - todayT) / 86_400_000)
-  if (days < 0) return '已到期 · 待裁决'
+  if (days < 0) return '已到期 · 待验证'
   if (days === 0) return '今日见分晓'
   return `${p.at.slice(5).replace('-', '/')} 见分晓 · 距今 ${days} 天`
 }
@@ -175,13 +175,13 @@ export const FORECAST_EMPTY_TEXT: Record<ForecastEmptyKind, { long: string; shor
     short: 'AI 尚未评估当前动态。',
   },
   'no-pending': {
-    long: '预测均已到期裁决，暂无待验证条目。',
-    short: '暂无待验证预测（均已到期裁决）',
+    long: '预测均已到期验证，暂无待验证条目。',
+    short: '暂无待验证预测（均已到期验证）',
   },
   // 实测：原句「AI 暂未从现有动态推测出可预期的后续事件」
   // 及其短版「现有动态没有可预期的落点」是**对外部世界的断言**——601318 页同屏还挂着
   // 「10/28 财报日」与 3 条催化，系统无从知道"没有落点"。改成关于系统自身的状态句
-  // （账本里没有待验证条目），零动机、零世界断言。
+  // （记录里没有待验证条目），零动机、零世界断言。
   'no-event': {
     long: '本股暂无待验证预测——当前没有等待验证的后续判断。',
     short: '暂无待验证预测',

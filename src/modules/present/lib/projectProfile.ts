@@ -80,7 +80,7 @@ export interface ProjectAssetItem {
   params?: ProjectParam[] | null
   params_total?: number
   license_events?: LicenseEventItem[] | null
-  /** 情景 schema 本阶段恒为空（rows=0）。 */
+  /** 预测 schema 本阶段恒为空（rows=0）。 */
   scenarios?: unknown
   sensitivity_bands?: unknown[] | null
 }
