@@ -1,0 +1,41 @@
+{
+  "synthetic": true,
+  "stories": [
+    {
+      "id": "stock-SYNTH-A",
+      "kind": "stock",
+      "title": "虚构样本甲",
+      "events": [],
+      "analysis": { "at": "2000-01-02T00:00:00Z", "summary": "合成摘要甲", "sections": [] },
+      "record": { "event": { "hit": 1, "partial": 0, "miss": 2, "pending": 0, "unverifiable": 0 } }
+    },
+    {
+      "id": "stock-SYNTH-B",
+      "kind": "stock",
+      "title": "虚构样本乙",
+      "events": [],
+      "analysis": { "at": "2000-01-03T00:00:00Z", "summary": "合成摘要乙", "sections": [] }
+    },
+    {
+      "id": "topic-synthetic",
+      "kind": "topic",
+      "title": "虚构专题",
+      "events": [],
+      "forecast": { "at": "2000-01-02T00:00:00Z", "events": [] },
+      "record": { "event": { "hit": 0, "partial": 3, "miss": 0, "pending": 4, "unverifiable": 1 } }
+    },
+    {
+      "id": "commodity-SYNTH",
+      "kind": "topic",
+      "title": "虚构商品",
+      "events": [],
+      "record": { "event": { "hit": 0, "partial": 0, "miss": 0, "pending": 0, "unverifiable": 0 } }
+    },
+    {
+      "id": "IDX-SYNTH",
+      "kind": "topic",
+      "title": "虚构指数",
+      "events": []
+    }
+  ]
+}

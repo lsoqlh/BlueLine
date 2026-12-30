@@ -1,0 +1,27 @@
+name: Bug report · 问题反馈
+description: Report unexpected behavior using fictional data.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Please remove all private information. For sensitive reports see [SECURITY.md](https://github.com/lsoqlh/BlueLine/blob/main/SECURITY.md)."
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit and environment
+      placeholder: "Commit, demo or live mode, browser, OS, screen size"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use the offline demo or fictional examples whenever possible.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true

@@ -1,0 +1,24 @@
+# Blue Line 每日维护定时器
+# 放置: /etc/systemd/system/blueline-maintenance.timer
+# 启用: systemctl daemon-reload && systemctl enable --now blueline-maintenance.timer
+# 查看: systemctl list-timers blueline-maintenance.timer
+# 注意: 本 timer 与 SERVER_CRON_ENABLED 无关——cron 关闭时备份/守卫照常跑（有意设计）。
+#
+# 时间选择：03:30 Asia/Shanghai。
+#   · 服务器时区 = 北京；显式写 Timezone 防服务器时区被改成 UTC 时静默漂到 11:30 高峰；
+#   · 避开 LLM 高峰（limits.mjs peakHoursBj = [9,12] ∪ [14,18]）与站点流量高峰；
+#   · 维护是纯本地 IO（.backup + 全库链接体检），不调 LLM、不受预算门控。
+# 频率：每日一次。日备与部署快照共用 backups/ 池，保留 14 份 ≈ 两周回滚点。
+
+[Unit]
+Description=Blue Line daily maintenance timer (03:30 Asia/Shanghai)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Timezone=Asia/Shanghai
+# 03:30 时机器关机/正在维护 → 开机后补跑一次（备份不能因一次重启整天缺席）
+Persistent=true
+Unit=blueline-maintenance.service
+
+[Install]
+WantedBy=timers.target

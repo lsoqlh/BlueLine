@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据卡 · 社媒卡片模板</title>
+<link rel="stylesheet" href="./theme.css">
+<style>
+  /* ── 数据 / 战绩卡：一个大数字 + 一条口径说明 ───────────────────────── */
+
+  .stat-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 58px 0 12px;
+  }
+
+  .stat-title {
+    max-width: 840px;
+    margin-top: 18px;
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+    white-space: pre-line;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .stat-hero {
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+    margin-top: 62px;
+  }
+
+  .stat-value {
+    font-size: 300px;
+    font-weight: 600;
+    line-height: 0.82;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-unit {
+    padding-bottom: 34px;
+    font-size: 48px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .stat-caption {
+    max-width: 760px;
+    margin-top: 34px;
+    font-size: 27px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .stat-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: auto;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .stat-breakdown:empty {
+    border-top: 0;
+  }
+
+  .stat-item {
+    padding: 16px 18px 0 0;
+  }
+
+  .stat-item + .stat-item {
+    padding-left: 24px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .stat-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .stat-figure {
+    display: block;
+    margin-top: 8px;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-note {
+    max-width: 920px;
+    margin-top: 22px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  /* ── 横版 1200 × 630：左数字 / 右说明 ───────────────────────────────── */
+  @media (orientation: landscape) {
+    .stat-main {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      grid-template-rows: auto auto 1fr auto;
+      column-gap: 64px;
+      padding: 14px 0 6px;
+    }
+
+    .stat-head {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .stat-title {
+      max-width: 560px;
+      margin-top: 12px;
+      font-size: 36px;
+      line-height: 1.24;
+    }
+
+    .stat-hero {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      align-self: center;
+      margin-top: 0;
+    }
+
+    .stat-value {
+      font-size: 220px;
+    }
+
+    .stat-unit {
+      padding-bottom: 24px;
+      font-size: 36px;
+    }
+
+    .stat-caption {
+      grid-column: 2;
+      grid-row: 2;
+      max-width: 560px;
+      margin-top: 22px;
+      font-size: 20px;
+      line-height: 1.55;
+    }
+
+    .stat-breakdown {
+      grid-column: 2;
+      grid-row: 3;
+      align-self: start;
+      margin-top: 26px;
+    }
+
+    .stat-item {
+      padding-top: 12px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+    }
+
+    .stat-figure {
+      margin-top: 6px;
+      font-size: 23px;
+    }
+
+    .stat-note {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      margin-top: 12px;
+      font-size: 9px;
+    }
+  }
+</style>
+</head>
+<body>
+<article class="card stat">
+  <header class="masthead">
+    <span class="brand">{{brand.name}}</span>
+    <span class="masthead-meta">{{source}}</span>
+  </header>
+
+  <main class="stat-main">
+    <header class="stat-head">
+      <p class="kicker">{{kicker}}</p>
+      <h1 class="stat-title">{{title}}</h1>
+    </header>
+
+    <div class="stat-hero">
+      <span class="stat-value">{{value}}</span>
+      <span class="stat-unit">{{unit}}</span>
+    </div>
+
+    <p class="stat-caption">{{caption}}</p>
+
+    <div class="stat-breakdown" data-repeat="breakdown">
+      <div class="stat-item">
+        <span class="stat-label">{{label}}</span>
+        <span class="stat-figure">{{value}}</span>
+      </div>
+    </div>
+
+    <p class="stat-note">{{note}}</p>
+  </main>
+
+  <footer class="colophon">
+    <span>{{brand.tagline}}</span>
+    <span class="site">{{brand.site}}</span>
+  </footer>
+</article>
+</body>
+</html>

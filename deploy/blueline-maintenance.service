@@ -1,0 +1,30 @@
+# Blue Line 每日维护（在线备份 + WAL 守卫 + doctor-lite）— systemd oneshot
+# 放置: /etc/systemd/system/blueline-maintenance.service
+# 由 deploy/blueline-maintenance.timer 拉起（每日 03:30 Asia/Shanghai）
+# 手动跑: systemctl start blueline-maintenance
+# 看日志: journalctl -u blueline-maintenance -n 50 --no-pager
+#
+# ⚠ 本 unit 与产品 cron 开关无关：
+#   SERVER_CRON_ENABLED=0 时本 unit 照常运行——备份 / WAL 守卫是可用性底线，不是产品功能。
+#   维护的唯一调用者就是本 unit 拉起的 scripts/run-maintenance.mjs；pipeline.mjs 内
+#   已无第二处调用（双调用者会双份 .backup 竞争 + 轮换互删对方快照）。
+
+[Unit]
+Description=Blue Line daily maintenance (backup + WAL guard + doctor-lite)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/var/www/blueline/server
+EnvironmentFile=/var/www/blueline/server/.env
+ExecStart=/usr/bin/node /var/www/blueline/scripts/run-maintenance.mjs
+# 备份 143MB 库（.backup + quick_check 验证）约 1-3s，深检/大库留足余量
+TimeoutStartSec=600
+# 安全加固（与 blueline.service / blueline-worker.service 同款）
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+# 需要写 backups/（server/ 目录内）
+ReadWritePaths=/var/www/blueline/server

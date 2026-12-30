@@ -1,0 +1,208 @@
+/* ============================================================================
+ * 社媒卡片模板 · 共享主题
+ * ----------------------------------------------------------------------------
+ * 只改 :root 里的变量，就能整体替换品牌色与字体。
+ * 版式（封面 / 时间线 / 数据卡）在各自的 .html 的 <style> 里，不在这里。
+ *
+ * 默认画布由浏览器视口决定：
+ *   竖版 1080 × 1440   /   横版 1200 × 630
+ * 两种比例都用 @media (orientation: …) 切换版式。
+ * ========================================================================== */
+
+:root {
+  /* ── 品牌色（换肤只改这 4 个值） ─────────────────────────────────────── */
+  --accent: #8d2f24;        /* 主色：深砖红；用于顶线、kicker、日期、单位 */
+  --accent-soft: #f3eae5;   /* 主色浅底；用于极少量强调块 */
+  --ink: #17130e;           /* 标题与正文 */
+  --paper: #ffffff;         /* 纸张底色 */
+
+  /* ── 中性色 ─────────────────────────────────────────────────────────── */
+  --muted: #6f685c;         /* 次级正文 */
+  --faint: #9c9385;         /* 编号、脚注 */
+  --rule: #ded7ca;          /* 细线 */
+  --rule-strong: #b8ad9b;   /* 强分隔线（少用） */
+
+  /* ── 字体 ───────────────────────────────────────────────────────────── */
+  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC",
+    "Source Han Serif", "Times New Roman", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* ── 画布内边距 ─────────────────────────────────────────────────────── */
+  --pad-x: 72px;
+  --pad-y: 60px;
+  --pad-bottom: 40px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+}
+
+body {
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 每张卡的画布：始终铺满视口，竖/横版都由截图窗口决定 */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  padding: var(--pad-y) var(--pad-x) var(--pad-bottom);
+  overflow: hidden;
+  background: var(--paper);
+}
+
+/* 顶部一条 3px 主色线，比整块色底克制 */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--accent);
+}
+
+/* ── 页眉 ─────────────────────────────────────────────────────────────── */
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+
+.brand::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+}
+
+.masthead-meta {
+  max-width: 56%;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 页脚 ─────────────────────────────────────────────────────────────── */
+.colophon {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.colophon .site {
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+/* ── 共用小部件 ───────────────────────────────────────────────────────── */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.kicker::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: var(--accent);
+}
+
+/* 可选字段为空时不留空隙；render.mjs 不会在占位符两侧加空白 */
+:is(.cover-subtitle, .cover-date, .timeline-lede, .stat-caption, .stat-note, .stat-unit):empty {
+  display: none;
+}
+
+/* ── 竖版：收紧内边距，给内容更多横向空间 ─────────────────────────────── */
+@media (orientation: portrait) {
+  :root {
+    --pad-x: 72px;
+    --pad-y: 58px;
+    --pad-bottom: 38px;
+  }
+}
+
+/* ── 横版：1200 × 630，内边距更小 ─────────────────────────────────────── */
+@media (orientation: landscape) {
+  :root {
+    --pad-x: 56px;
+    --pad-y: 42px;
+    --pad-bottom: 28px;
+  }
+
+  .masthead {
+    padding-bottom: 10px;
+  }
+
+  .brand {
+    font-size: 12px;
+  }
+
+  .masthead-meta {
+    font-size: 10px;
+  }
+
+  .colophon {
+    padding-top: 8px;
+    font-size: 9px;
+  }
+
+  .kicker {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+
+  .kicker::before {
+    width: 14px;
+  }
+}

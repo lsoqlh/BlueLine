@@ -1,0 +1,15 @@
+{
+  "synthetic": true,
+  "stories": [
+    { "id": "topic-synthetic-empty", "kind": "topic", "count": 0 },
+    { "id": "topic-synthetic-one", "kind": "topic", "count": 1 },
+    { "id": "topic-synthetic-below", "kind": "topic", "count": 39 },
+    { "id": "topic-synthetic-limit", "kind": "topic", "count": 40 },
+    { "id": "topic-synthetic-above", "kind": "topic", "count": 41 },
+    { "id": "topic-synthetic-even", "kind": "topic", "count": 42 },
+    { "id": "topic-synthetic-many", "kind": "topic", "count": 128 },
+    { "id": "topic-synthetic-long", "kind": "topic", "count": 524 },
+    { "id": "stock-SYNTH-A", "kind": "stock", "count": 8 },
+    { "id": "stock-SYNTH-B", "kind": "stock", "count": 48 }
+  ]
+}

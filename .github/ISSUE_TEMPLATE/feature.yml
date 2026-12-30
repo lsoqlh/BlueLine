@@ -1,0 +1,18 @@
+name: Feature request · 功能建议
+description: Describe a reader or operator workflow.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Include where you got stuck and who would benefit.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a successful result look like?
+      description: Use a fictional example with no personal or unpublished information.
+    validations:
+      required: true
